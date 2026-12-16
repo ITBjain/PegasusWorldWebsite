@@ -1,0 +1,355 @@
+﻿using System.Net;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using PegasusPlusWorld.Models.ViewModels;
+
+namespace PegasusPlusWorld.Controllers
+{
+    public class MarketingController : Controller
+    {
+        private readonly IHttpClientFactory _httpClientFactory;
+        private static readonly JsonSerializerOptions _jsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        public MarketingController(IHttpClientFactory httpClientFactory)
+        {
+            _httpClientFactory = httpClientFactory;
+        }
+
+        // URL:  http://192.168.0.88:8080/Marketing/SeriesMarketing?bcNo=SER%2F2627%2F0361
+        [HttpGet("/SeriesMarketing")]
+        [HttpGet("/Marketing/SeriesMarketing")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SeriesMarketing([FromQuery] string bcNo, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(bcNo))
+                return BadRequest("BcNo is required.");
+
+            var client = _httpClientFactory.CreateClient("PemsClient");
+            var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
+
+            try
+            {
+                using var response = await client.GetAsync(url, ct);
+
+                if (response.StatusCode == HttpStatusCode.NotFound)
+                    return NotFound($"Series '{bcNo.Trim()}' not found.");
+
+                if (!response.IsSuccessStatusCode)
+                    return StatusCode((int)response.StatusCode, "Unable to load series details from PEMS.");
+
+                await using var stream = await response.Content.ReadAsStreamAsync(ct);
+                var vm = await JsonSerializer.DeserializeAsync<SeriesMarketingViewModel>(stream, _jsonOptions, ct);
+
+                if (vm == null)
+                    return NotFound($"Series '{bcNo.Trim()}' returned empty data.");
+
+                RewritePemsUrls(vm, client.BaseAddress);
+
+                return View("~/Pages/SeriesMarketing.cshtml", vm);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, "Unable to reach PEMS server.");
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return StatusCode(StatusCodes.Status504GatewayTimeout, "PEMS server timed out.");
+            }
+        }
+
+        // Proxies: /Marketing/GetAssetFile?seriesId=...&titleId=...&category=...
+        [HttpGet("/Marketing/GetAssetFile")]
+        [AllowAnonymous]
+        // REPLACE WITH THIS:
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+        public async Task<IActionResult> GetAssetFile(int seriesId, int? titleId, string category, CancellationToken ct)
+        {
+            var client = _httpClientFactory.CreateClient("PemsClient");
+            var query = $"/Marketing/GetAssetFile?seriesId={seriesId}" +
+                        (titleId.HasValue ? $"&titleId={titleId.Value}" : "") +
+                        $"&category={Uri.EscapeDataString(category ?? string.Empty)}";
+
+            return await ProxyStreamAsync(client, query, ct);
+        }
+
+        // Proxies: /Marketing/GetCreativeMedia?fileId=...
+        [HttpGet("/Marketing/GetCreativeMedia")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetCreativeMedia(int fileId, CancellationToken ct)
+        {
+            var client = _httpClientFactory.CreateClient("PemsClient");
+            var query = $"/Marketing/GetCreativeMedia?fileId={fileId}";
+
+            return await ProxyStreamAsync(client, query, ct);
+        }
+
+        // Proxies any static/other PEMS image path over HTTPS: /Marketing/ProxyMedia?path=/uploads/...
+        [HttpGet("/Marketing/ProxyMedia")]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "path" })]
+        public async Task<IActionResult> ProxyMedia([FromQuery] string path, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("/") || path.StartsWith("//"))
+                return BadRequest("Invalid media path.");
+
+            var client = _httpClientFactory.CreateClient("PemsClient");
+            return await ProxyStreamAsync(client, path, ct);
+        }
+
+        private static void RewritePemsUrls(SeriesMarketingViewModel vm, Uri? pemsBaseUri)
+        {
+            vm.TitlesInSeriesImageUrl = ToProxyUrl(vm.TitlesInSeriesImageUrl, pemsBaseUri);
+
+            if (!vm.IsSeriesTrailerYouTube)
+                vm.SeriesTrailerUrl = ToProxyUrl(vm.SeriesTrailerUrl, pemsBaseUri);
+
+            if (vm.SeriesAssets != null)
+            {
+                foreach (var asset in vm.SeriesAssets)
+                    asset.Url = ToProxyUrl(asset.Url, pemsBaseUri) ?? asset.Url;
+            }
+
+            if (vm.Titles != null)
+            {
+                foreach (var title in vm.Titles)
+                {
+                    title.CoverUrl = ToProxyUrl(title.CoverUrl, pemsBaseUri);
+
+                    if (title.Assets != null)
+                    {
+                        foreach (var asset in title.Assets)
+                            asset.Url = ToProxyUrl(asset.Url, pemsBaseUri) ?? asset.Url;
+                    }
+
+                    if (title.Videos != null)
+                    {
+                        foreach (var video in title.Videos)
+                        {
+                            if (!video.IsYouTube)
+                                video.Url = ToProxyUrl(video.Url, pemsBaseUri) ?? video.Url;
+                        }
+                    }
+                }
+            }
+        }
+
+        private static string? ToProxyUrl(string? rawUrl, Uri? pemsBaseUri)
+        {
+            if (string.IsNullOrWhiteSpace(rawUrl))
+                return rawUrl;
+
+            var cleaned = rawUrl.Trim().Replace('\\', '/');
+
+            // Case 1: Absolute URL (e.g., http://192.168.0.88:8080/Marketing/GetAssetFile?... or http://pems.../uploads/...)
+            if (Uri.TryCreate(cleaned, UriKind.Absolute, out var uri))
+            {
+                var isPemsHost = pemsBaseUri != null &&
+                                 string.Equals(uri.Host, pemsBaseUri.Host, StringComparison.OrdinalIgnoreCase) &&
+                                 uri.Port == pemsBaseUri.Port;
+
+                // Rewrite if it points to PEMS or uses plain HTTP
+                if (isPemsHost || uri.Scheme == Uri.UriSchemeHttp)
+                {
+                    var pathAndQuery = uri.PathAndQuery;
+                    if (pathAndQuery.StartsWith("/Marketing/GetAssetFile", StringComparison.OrdinalIgnoreCase) ||
+                        pathAndQuery.StartsWith("/Marketing/GetCreativeMedia", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return pathAndQuery;
+                    }
+
+                    return $"/Marketing/ProxyMedia?path={Uri.EscapeDataString(pathAndQuery)}";
+                }
+
+                return cleaned; // External HTTPS URL (e.g., CDN/Shopify) — keep as-is
+            }
+
+            // Case 2: Relative path from PEMS (e.g., /Marketing/GetAssetFile?... or /uploads/cover.jpg)
+            if (!cleaned.StartsWith("/"))
+                cleaned = "/" + cleaned;
+
+            if (cleaned.StartsWith("/Marketing/GetAssetFile", StringComparison.OrdinalIgnoreCase) ||
+                cleaned.StartsWith("/Marketing/GetCreativeMedia", StringComparison.OrdinalIgnoreCase))
+            {
+                return cleaned;
+            }
+
+            return $"/Marketing/ProxyMedia?path={Uri.EscapeDataString(cleaned)}";
+        }
+
+        private async Task<IActionResult> ProxyStreamAsync(HttpClient client, string relativeUrl, CancellationToken ct)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get, relativeUrl);
+
+            if (Request.Headers.TryGetValue("Range", out var rangeHeader))
+                req.Headers.TryAddWithoutValidation("Range", rangeHeader.ToString());
+
+            HttpResponseMessage resp;
+            try
+            {
+                Console.WriteLine($"[IMG PROXY] Requesting: {client.BaseAddress}{relativeUrl}");
+                resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"[IMG PROXY ERROR] HttpRequestException for {relativeUrl}: {ex.Message} | Inner: {ex.InnerException?.Message}");
+                return StatusCode(StatusCodes.Status502BadGateway);
+            }
+            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                Console.WriteLine($"[IMG PROXY ERROR] Timeout for {relativeUrl}: {ex.Message}");
+                return StatusCode(StatusCodes.Status504GatewayTimeout);
+            }
+
+            var contentType = resp.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
+            var finalUri = resp.RequestMessage?.RequestUri?.ToString();
+
+            if (!resp.IsSuccessStatusCode && resp.StatusCode != HttpStatusCode.PartialContent)
+            {
+                var body = await resp.Content.ReadAsStringAsync(ct);
+                Console.WriteLine($"[IMG PROXY ERROR] Status {(int)resp.StatusCode} ({resp.StatusCode}) | FinalUrl: {finalUri} | Body: {body[..Math.Min(body.Length, 300)]}");
+                var status = (int)resp.StatusCode;
+                resp.Dispose();
+                return StatusCode(status);
+            }
+
+            if (contentType.Equals("text/html", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine($"[IMG PROXY ERROR] Got text/html instead of image (likely PEMS login redirect) | FinalUrl: {finalUri}");
+                resp.Dispose();
+                return StatusCode(StatusCodes.Status401Unauthorized, "PEMS returned HTML instead of an image.");
+            }
+
+            Console.WriteLine($"[IMG PROXY OK] {(int)resp.StatusCode} | {contentType} | {relativeUrl}");
+
+            Response.StatusCode = (int)resp.StatusCode;
+
+            if (resp.Content.Headers.ContentLength.HasValue)
+                Response.ContentLength = resp.Content.Headers.ContentLength.Value;
+
+            if (resp.Content.Headers.ContentRange != null)
+                Response.Headers["Content-Range"] = resp.Content.Headers.ContentRange.ToString();
+
+            if (resp.Headers.AcceptRanges.Any())
+                Response.Headers["Accept-Ranges"] = string.Join(", ", resp.Headers.AcceptRanges);
+
+            if (resp.Content.Headers.ContentDisposition != null)
+                Response.Headers["Content-Disposition"] = resp.Content.Headers.ContentDisposition.ToString();
+
+            HttpContext.Response.RegisterForDispose(resp);
+            var stream = await resp.Content.ReadAsStreamAsync(ct);
+
+            return new FileStreamResult(stream, contentType);
+        }
+
+
+
+        // URL: https://www.pegasusworld.com/Series
+        [HttpGet("/Series")]
+        [HttpGet("/Marketing/AllSeries")]
+        [AllowAnonymous]
+        public async Task<IActionResult> AllSeries(CancellationToken ct)
+        {
+            var vm = new AllSeriesViewModel();
+            var client = _httpClientFactory.CreateClient("PemsClient");
+
+            const string url = "/api/public/series-list";
+
+            try
+            {
+                using var response = await client.GetAsync(url, ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    vm.ErrorMessage = $"Unable to load series list from PEMS (HTTP {(int)response.StatusCode}).";
+                    return View("~/Pages/AllSeries.cshtml", vm);
+                }
+
+                var rawJson = await response.Content.ReadAsStringAsync(ct);
+
+                Console.WriteLine($"[ALL SERIES] Raw JSON sample: {rawJson[..Math.Min(rawJson.Length, 400)]}");
+                System.Diagnostics.Debug.WriteLine($"[ALL SERIES] Raw JSON sample: {rawJson[..Math.Min(rawJson.Length, 400)]}");
+
+                var items = JsonSerializer.Deserialize<List<SeriesListItemViewModel>>(rawJson, _jsonOptions)
+                            ?? new List<SeriesListItemViewModel>();
+
+                Console.WriteLine($"[ALL SERIES] Count={items.Count}");
+                System.Diagnostics.Debug.WriteLine($"[ALL SERIES] Count={items.Count}");
+
+                for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    var rawImg = item.CoverImageUrl
+                        ?? item.TitlesInSeriesImageUrl
+                        ?? item.CoverUrl
+                        ?? item.ImageUrl
+                        ?? item.ThumbnailUrl;
+
+                    item.CoverImageUrl = ToProxyUrl(rawImg, client.BaseAddress);
+
+                    if (i < 3)
+                    {
+                        var msg = $"[ALL SERIES ITEM {i}] BcNo={item.BcNo} | RawImg='{rawImg ?? "NULL"}' | ProxyUrl='{item.CoverImageUrl ?? "NULL"}'";
+                        Console.WriteLine(msg);
+                        System.Diagnostics.Debug.WriteLine(msg);
+                    }
+                }
+
+                vm.Series = items;
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"[ALL SERIES ERROR] {ex.Message}");
+                vm.ErrorMessage = "Unable to reach PEMS server.";
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                vm.ErrorMessage = "PEMS server timed out while loading series.";
+            }
+
+            return View("~/Pages/AllSeries.cshtml", vm);
+        }
+
+
+        // Returns ONLY the Series Overview image (TitlesInSeriesImageUrl) for a series card
+        // URL: /Marketing/GetSeriesOverviewImage?bcNo=SER%2F2627%2F0366
+        [HttpGet("/Marketing/GetSeriesOverviewImage")]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "bcNo" })]
+        public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(bcNo))
+                return NotFound();
+
+            var client = _httpClientFactory.CreateClient("PemsClient");
+            var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
+
+            try
+            {
+                using var response = await client.GetAsync(url, ct);
+                if (!response.IsSuccessStatusCode)
+                    return NotFound();
+
+                await using var stream = await response.Content.ReadAsStreamAsync(ct);
+                var vm = await JsonSerializer.DeserializeAsync<SeriesMarketingViewModel>(stream, _jsonOptions, ct);
+
+                if (vm == null || string.IsNullOrWhiteSpace(vm.TitlesInSeriesImageUrl))
+                    return NotFound();
+
+                var proxyUrl = ToProxyUrl(vm.TitlesInSeriesImageUrl, client.BaseAddress);
+                if (string.IsNullOrWhiteSpace(proxyUrl))
+                    return NotFound();
+
+                return Redirect(proxyUrl);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[SERIES OVERVIEW IMG ERROR] bcNo={bcNo}: {ex.Message}");
+                return NotFound();
+            }
+        }
+    }
+}

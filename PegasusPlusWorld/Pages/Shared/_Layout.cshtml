@@ -13,363 +13,405 @@
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
 
     <!-- Shared Layout CSS (Navbar, Dropdowns, Footer) -->
     <style>
-        :root {
-            --pegasus-navy: #1B4B82;
-            --pegasus-navy-dark: #102F54;
-            --pegasus-teal: #0D9488;
-            --pegasus-teal-soft: #F0FDFA;
-            --pegasus-amber: #F59E0B;
-            --pegasus-coral: #F97316;
-            --pegasus-cream: #FFFDF7;
-            --pegasus-soft-blue: #EFF6FF;
-            --pegasus-text: #1E293B;
-            --pegasus-muted: #64748B;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            color: var(--pegasus-text);
-            background-color: var(--pegasus-cream);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-        }
-
-        h1, h2, h3, h4, h5 {
-            font-family: 'Nunito', sans-serif;
-        }
-
-        /* ================= NORMAL (NON-FIXED) HEADER ================= */
-        .pegasus-header {
-            position: relative;
-            z-index: 1040;
-            background-color: #FFFFFF;
-            box-shadow: 0 4px 20px rgba(16, 47, 84, 0.06);
-        }
-
-        .pegasus-navbar {
-            background-color: #FFFFFF;
-            padding: 0.85rem 0;
-            border-bottom: 2px solid rgba(13, 148, 136, 0.15);
-        }
-
-        /* Larger Logo Positioned Cleanly at the Left Corner */
-        .pegasus-brand {
-            margin-right: 1.25rem;
-            padding: 0;
-        }
-
-        .pegasus-logo {
-            height: 60px;
-            width: auto;
-            object-fit: contain;
-            transition: transform 0.2s ease;
-        }
-
-        .pegasus-logo:hover {
-            transform: scale(1.03);
-        }
-
-        @@media (max-width: 1199.98px) {
-            .pegasus-logo {
-                height: 48px;
+            :root {
+                --pegasus-navy: #1B4B82;
+                --pegasus-navy-dark: #102F54;
+                --pegasus-teal: #0D9488;
+                --pegasus-teal-soft: #F0FDFA;
+                --pegasus-amber: #F59E0B;
+                --pegasus-coral: #F97316;
+                --pegasus-cream: #FFFDF7;
+                --pegasus-soft-blue: #EFF6FF;
+                --pegasus-text: #1E293B;
+                --pegasus-muted: #64748B;
             }
-        }
 
-        /* Responsive Spacing Between Menu Items (fits all 8 items on 1 line) */
-        .pegasus-nav-list {
-            gap: 0.3rem;
-        }
-
-        @@media (min-width: 1200px) {
-            .pegasus-nav-list {
-                gap: 0.35rem;
+            html {
+                scroll-behavior: smooth;
             }
-        }
 
-        @@media (min-width: 1400px) {
+            body {
+                font-family: 'Inter', sans-serif;
+                color: var(--pegasus-text);
+                background-color: var(--pegasus-cream);
+                margin: 0;
+                padding: 0;
+                overflow-x: hidden;
+            }
+
+            h1, h2, h3, h4, h5 {
+                font-family: 'Nunito', sans-serif;
+            }
+
+            /* ================= NORMAL (NON-FIXED) HEADER ================= */
+            .pegasus-header {
+                position: relative;
+                z-index: 1040;
+                background-color: #FFFFFF;
+                box-shadow: 0 4px 20px rgba(16, 47, 84, 0.06);
+            }
+
+            .pegasus-navbar {
+                background-color: #FFFFFF;
+                padding: 0.85rem 0;
+                border-bottom: 2px solid rgba(13, 148, 136, 0.15);
+            }
+
+            /* Larger Logo Positioned Cleanly at the Left Corner */
             .pegasus-brand {
-                margin-right: 2rem;
+                margin-right: 1rem;
+                padding: 0;
             }
+
+            .pegasus-logo {
+                height: 58px;
+                width: auto;
+                object-fit: contain;
+                transition: transform 0.2s ease;
+            }
+
+                .pegasus-logo:hover {
+                    transform: scale(1.03);
+                }
+
+            @@media (max-width: 1199.98px) {
+                .pegasus-logo {
+                    height: 48px;
+                }
+            }
+
+            /* Responsive Spacing Between Menu Items (fits all 9 items on 1 line) */
             .pegasus-nav-list {
-                gap: 0.85rem;
+                gap: 0.2rem;
             }
-        }
 
-        /* Top-Level Nav Links with Hover Fill & Animated Underline */
-        .pegasus-nav-link {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-            color: var(--pegasus-navy) !important;
-            font-weight: 600;
-            font-size: 0.9rem;
-            padding: 0.5rem 0.7rem !important;
-            border-radius: 10px;
-            white-space: nowrap;
-            transition: color 0.2s ease, background-color 0.2s ease;
-        }
+            @@media (min-width: 1200px) {
+                .pegasus-nav-list {
+                    gap: 0.2rem;
+                }
+            }
 
-        @@media (min-width: 1400px) {
+            @@media (min-width: 1400px) {
+                .pegasus-brand {
+                    margin-right: 1.5rem;
+                }
+
+                .pegasus-nav-list {
+                    gap: 0.55rem;
+                }
+            }
+
+            /* Top-Level Nav Links with Hover Fill & Animated Underline */
             .pegasus-nav-link {
-                font-size: 0.94rem;
-                padding: 0.55rem 0.8rem !important;
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.28rem;
+                color: var(--pegasus-navy) !important;
+                font-weight: 600;
+                font-size: 0.86rem;
+                padding: 0.48rem 0.58rem !important;
+                border-radius: 10px;
+                white-space: nowrap;
+                transition: color 0.2s ease, background-color 0.2s ease;
             }
-        }
 
-        .pegasus-nav-link::after {
-            content: "";
-            position: absolute;
-            left: 0.7rem;
-            right: 0.7rem;
-            bottom: 3px;
-            height: 2.5px;
-            background: linear-gradient(90deg, var(--pegasus-teal), var(--pegasus-amber));
-            border-radius: 2px;
-            transform: scaleX(0);
-            transform-origin: center;
-            transition: transform 0.22s ease;
-        }
-
-        .pegasus-nav-link:hover,
-        .pegasus-nav-link:focus,
-        .pegasus-nav-link.active,
-        .nav-item.dropdown:hover > .pegasus-nav-link,
-        .nav-item.dropdown.show > .pegasus-nav-link {
-            color: var(--pegasus-teal) !important;
-            background-color: var(--pegasus-teal-soft);
-        }
-
-        .pegasus-nav-link:hover::after,
-        .pegasus-nav-link.active::after,
-        .nav-item.dropdown:hover > .pegasus-nav-link::after,
-        .nav-item.dropdown.show > .pegasus-nav-link::after {
-            transform: scaleX(1);
-        }
-
-        .nav-chevron {
-            font-size: 0.7rem;
-            transition: transform 0.22s ease;
-        }
-
-        .nav-item.dropdown:hover .nav-chevron,
-        .nav-item.dropdown.show .nav-chevron,
-        .pegasus-nav-link[aria-expanded="true"] .nav-chevron {
-            transform: rotate(180deg);
-        }
-
-        /* ================= UPGRADED RICH DROPDOWNS ================= */
-        .pegasus-dropdown {
-            border: 1px solid rgba(27, 75, 130, 0.09);
-            border-radius: 16px;
-            background-color: #FFFFFF;
-            box-shadow: 0 20px 45px rgba(16, 47, 84, 0.14), 0 4px 12px rgba(16, 47, 84, 0.05);
-            padding: 0.65rem;
-            min-width: 280px;
-            margin-top: 0.65rem !important;
-            animation: dropdownPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        /* Invisible hover bridge so moving mouse down never closes menu */
-        .pegasus-dropdown::before {
-            content: "";
-            position: absolute;
-            top: -14px;
-            left: 0;
-            right: 0;
-            height: 14px;
-        }
-
-        .pegasus-dropdown-wide {
-            min-width: 470px;
-        }
-
-        .dd-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.35rem;
-        }
-
-        @@keyframes dropdownPop {
-            from {
-                opacity: 0;
-                transform: translateY(8px) scale(0.98);
+            @@media (min-width: 1400px) {
+                .pegasus-nav-link {
+                    font-size: 0.92rem;
+                    padding: 0.52rem 0.72rem !important;
+                }
             }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
+
+            .pegasus-nav-link::after {
+                content: "";
+                position: absolute;
+                left: 0.6rem;
+                right: 0.6rem;
+                bottom: 3px;
+                height: 2.5px;
+                background: linear-gradient(90deg, var(--pegasus-teal), var(--pegasus-amber));
+                border-radius: 2px;
+                transform: scaleX(0);
+                transform-origin: center;
+                transition: transform 0.22s ease;
             }
-        }
 
-        .dd-section-label {
-            font-family: 'Nunito', sans-serif;
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--pegasus-muted);
-            padding: 0.25rem 0.65rem 0.45rem;
-        }
+            .pegasus-nav-link:hover,
+            .pegasus-nav-link:focus,
+            .pegasus-nav-link.active,
+            .nav-item.dropdown:hover > .pegasus-nav-link,
+            .nav-item.dropdown.show > .pegasus-nav-link {
+                color: var(--pegasus-teal) !important;
+                background-color: var(--pegasus-teal-soft);
+            }
 
-        .pegasus-dd-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.6rem 0.7rem;
-            border-radius: 12px;
-            text-decoration: none;
-            transition: background-color 0.18s ease, transform 0.18s ease;
-            white-space: normal;
-        }
+                .pegasus-nav-link:hover::after,
+                .pegasus-nav-link.active::after,
+                .nav-item.dropdown:hover > .pegasus-nav-link::after,
+                .nav-item.dropdown.show > .pegasus-nav-link::after {
+                    transform: scaleX(1);
+                }
 
-        .pegasus-dd-item:hover,
-        .pegasus-dd-item:focus {
-            background-color: var(--pegasus-soft-blue);
-            transform: translateX(3px);
-        }
+            .nav-chevron {
+                font-size: 0.7rem;
+                transition: transform 0.22s ease;
+            }
 
-        .dd-icon {
-            width: 38px;
-            height: 38px;
-            min-width: 38px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.05rem;
-            transition: all 0.2s ease;
-        }
+            .nav-item.dropdown:hover .nav-chevron,
+            .nav-item.dropdown.show .nav-chevron,
+            .pegasus-nav-link[aria-expanded="true"] .nav-chevron {
+                transform: rotate(180deg);
+            }
 
-        .dd-blue { background-color: #DBEAFE; color: var(--pegasus-navy); }
-        .dd-teal { background-color: #CCFBF1; color: var(--pegasus-teal); }
-        .dd-amber { background-color: #FEF3C7; color: #D97706; }
-        .dd-purple { background-color: #EDE9FE; color: #6D28D9; }
+            /* ================= UPGRADED RICH DROPDOWNS ================= */
+            .pegasus-dropdown {
+                border: 1px solid rgba(27, 75, 130, 0.09);
+                border-radius: 16px;
+                background-color: #FFFFFF;
+                box-shadow: 0 20px 45px rgba(16, 47, 84, 0.14), 0 4px 12px rgba(16, 47, 84, 0.05);
+                padding: 0.65rem;
+                min-width: 280px;
+                margin-top: 0.65rem !important;
+                animation: dropdownPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            }
 
-        .pegasus-dd-item:hover .dd-blue { background-color: var(--pegasus-navy); color: #FFFFFF; }
-        .pegasus-dd-item:hover .dd-teal { background-color: var(--pegasus-teal); color: #FFFFFF; }
-        .pegasus-dd-item:hover .dd-amber { background-color: var(--pegasus-amber); color: #FFFFFF; }
-        .pegasus-dd-item:hover .dd-purple { background-color: #6D28D9; color: #FFFFFF; }
+                /* Invisible hover bridge so moving mouse down never closes menu */
+                .pegasus-dropdown::before {
+                    content: "";
+                    position: absolute;
+                    top: -14px;
+                    left: 0;
+                    right: 0;
+                    height: 14px;
+                }
 
-        .dd-text {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.25;
-        }
-
-        .dd-text strong {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--pegasus-navy);
-        }
-
-        .dd-text small {
-            font-size: 0.76rem;
-            color: var(--pegasus-muted);
-            margin-top: 2px;
-        }
-
-        .dd-arrow {
-            margin-left: auto;
-            font-size: 0.85rem;
-            color: var(--pegasus-teal);
-            opacity: 0;
-            transform: translateX(-6px);
-            transition: all 0.2s ease;
-        }
-
-        .pegasus-dd-item:hover .dd-arrow {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        /* Mobile dropdown adjustments */
-        @@media (max-width: 1199.98px) {
-            .pegasus-dropdown,
             .pegasus-dropdown-wide {
-                min-width: 100%;
-                box-shadow: none;
-                border: 1px solid rgba(27, 75, 130, 0.08);
-                background-color: #F8FAFC;
-                margin-top: 0.25rem !important;
-                margin-bottom: 0.5rem;
+                min-width: 470px;
             }
 
             .dd-grid-2 {
-                grid-template-columns: 1fr;
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.35rem;
             }
-        }
 
-        /* Pegasus Plus CTA Button */
-        .btn-pegasus-plus {
-            background: linear-gradient(135deg, var(--pegasus-amber), var(--pegasus-coral));
-            color: #FFFFFF !important;
-            font-family: 'Nunito', sans-serif;
-            font-weight: 800;
-            font-size: 0.9rem;
-            border: none;
-            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            white-space: nowrap;
-        }
+            @@keyframes dropdownPop {
+                from {
+                    opacity: 0;
+                    transform: translateY(8px) scale(0.98);
+                }
 
-        .btn-pegasus-plus:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.48);
-        }
+                to {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
 
-        /* ================= FOOTER & BACK TO TOP ================= */
-        .pegasus-footer {
-            background-color: var(--pegasus-navy-dark);
-            color: #FFFFFF;
-        }
+            .dd-section-label {
+                font-family: 'Nunito', sans-serif;
+                font-size: 0.72rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.8px;
+                color: var(--pegasus-muted);
+                padding: 0.25rem 0.65rem 0.45rem;
+            }
 
-        .footer-links li {
-            margin-bottom: 0.45rem;
-        }
+            .pegasus-dd-item {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.6rem 0.7rem;
+                border-radius: 12px;
+                text-decoration: none;
+                transition: background-color 0.18s ease, transform 0.18s ease;
+                white-space: normal;
+            }
 
-        .footer-links a {
-            color: rgba(255, 255, 255, 0.75);
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
+                .pegasus-dd-item:hover,
+                .pegasus-dd-item:focus {
+                    background-color: var(--pegasus-soft-blue);
+                    transform: translateX(3px);
+                }
 
-        .footer-links a:hover {
-            color: var(--pegasus-amber);
-        }
+            .dd-icon {
+                width: 38px;
+                height: 38px;
+                min-width: 38px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.05rem;
+                transition: all 0.2s ease;
+            }
 
-        #scrollTopBtn {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            background-color: var(--pegasus-teal);
-            color: #FFFFFF;
-            border: none;
-            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1050;
-            cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s ease;
-        }
+            .dd-blue {
+                background-color: #DBEAFE;
+                color: var(--pegasus-navy);
+            }
 
-        #scrollTopBtn:hover {
-            background-color: var(--pegasus-navy);
-            transform: translateY(-3px);
-        }
+            .dd-teal {
+                background-color: #CCFBF1;
+                color: var(--pegasus-teal);
+            }
+
+            .dd-amber {
+                background-color: #FEF3C7;
+                color: #D97706;
+            }
+
+            .dd-purple {
+                background-color: #EDE9FE;
+                color: #6D28D9;
+            }
+
+            .dd-rose {
+                background-color: #FFE4E6;
+                color: #BE123C;
+            }
+
+            .pegasus-dd-item:hover .dd-blue {
+                background-color: var(--pegasus-navy);
+                color: #FFFFFF;
+            }
+
+            .pegasus-dd-item:hover .dd-teal {
+                background-color: var(--pegasus-teal);
+                color: #FFFFFF;
+            }
+
+            .pegasus-dd-item:hover .dd-amber {
+                background-color: var(--pegasus-amber);
+                color: #FFFFFF;
+            }
+
+            .pegasus-dd-item:hover .dd-purple {
+                background-color: #6D28D9;
+                color: #FFFFFF;
+            }
+
+            .pegasus-dd-item:hover .dd-rose {
+                background-color: #BE123C;
+                color: #FFFFFF;
+            }
+
+            .dd-text {
+                display: flex;
+                flex-direction: column;
+                line-height: 1.25;
+            }
+
+                .dd-text strong {
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    color: var(--pegasus-navy);
+                }
+
+                .dd-text small {
+                    font-size: 0.76rem;
+                    color: var(--pegasus-muted);
+                    margin-top: 2px;
+                }
+
+            .dd-arrow {
+                margin-left: auto;
+                font-size: 0.85rem;
+                color: var(--pegasus-teal);
+                opacity: 0;
+                transform: translateX(-6px);
+                transition: all 0.2s ease;
+            }
+
+            .pegasus-dd-item:hover .dd-arrow {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            /* Mobile dropdown adjustments */
+            @@media (max-width: 1199.98px) {
+                .pegasus-dropdown,
+                .pegasus-dropdown-wide {
+                    min-width: 100%;
+                    box-shadow: none;
+                    border: 1px solid rgba(27, 75, 130, 0.08);
+                    background-color: #F8FAFC;
+                    margin-top: 0.25rem !important;
+                    margin-bottom: 0.5rem;
+                }
+
+                .dd-grid-2 {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            /* Pegasus Plus CTA Button */
+            .btn-pegasus-plus {
+                background: linear-gradient(135deg, var(--pegasus-amber), var(--pegasus-coral));
+                color: #FFFFFF !important;
+                font-family: 'Nunito', sans-serif;
+                font-weight: 800;
+                font-size: 0.88rem;
+                border: none;
+                box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                white-space: nowrap;
+            }
+
+                .btn-pegasus-plus:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.48);
+                }
+
+            /* ================= FOOTER & BACK TO TOP ================= */
+            .pegasus-footer {
+                background-color: var(--pegasus-navy-dark);
+                color: #FFFFFF;
+            }
+
+            .footer-links li {
+                margin-bottom: 0.45rem;
+            }
+
+            .footer-links a {
+                color: rgba(255, 255, 255, 0.75);
+                text-decoration: none;
+                transition: color 0.2s ease;
+            }
+
+                .footer-links a:hover {
+                    color: var(--pegasus-amber);
+                }
+
+            #scrollTopBtn {
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                width: 46px;
+                height: 46px;
+                border-radius: 50%;
+                background-color: var(--pegasus-teal);
+                color: #FFFFFF;
+                border: none;
+                box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+                display: none;
+                align-items: center;
+                justify-content: center;
+                z-index: 1050;
+                cursor: pointer;
+                transition: transform 0.2s ease, background-color 0.2s ease;
+            }
+
+                #scrollTopBtn:hover {
+                    background-color: var(--pegasus-navy);
+                    transform: translateY(-3px);
+                }
     </style>
 
     @await RenderSectionAsync("Styles", required: false)
@@ -379,7 +421,7 @@
     <!-- Main Header (Not Fixed) -->
     <header class="pegasus-header">
         <nav class="navbar navbar-expand-xl pegasus-navbar">
-            <div class="container-fluid px-3 px-lg-4 px-xl-5">
+            <div class="container-fluid px-3 px-lg-4 px-xl-4">
                 <!-- Bigger Logo at Left Corner -->
                 <a class="navbar-brand pegasus-brand d-flex align-items-center" asp-area="" asp-page="/Index">
                     <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Pegasus_Logo.png?v=1785925685"
@@ -398,56 +440,61 @@
                 <div class="collapse navbar-collapse" id="pegasusMainNav">
                     <ul class="navbar-nav pegasus-nav-list mx-auto mb-3 mb-xl-0 align-items-xl-center">
 
-                        <!-- 1. Who We Are -->
+                        <!-- 1. Who We Are (Updated with Our Story & Leadership Team) -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navWhoWeAre" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Who We Are <i class="bi bi-chevron-down nav-chevron"></i>
                             </a>
-                            <ul class="dropdown-menu pegasus-dropdown" aria-labelledby="navWhoWeAre">
-                                <li>
+                            <div class="dropdown-menu pegasus-dropdown pegasus-dropdown-wide" aria-labelledby="navWhoWeAre">
+                                <div class="dd-section-label">About Pegasus World</div>
+                                <div class="dd-grid-2">
+                                    <a class="dropdown-item pegasus-dd-item" href="/OurStory">
+                                        <span class="dd-icon dd-amber"><i class="bi bi-book-half"></i></span>
+                                        <span class="dd-text">
+                                            <strong>Our Story</strong>
+                                            <small>Playful learning &amp; video</small>
+                                        </span>
+                                    </a>
+                                    <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre">
+                                        <span class="dd-icon dd-rose"><i class="bi bi-people-fill"></i></span>
+                                        <span class="dd-text">
+                                            <strong>Leadership Team</strong>
+                                            <small>The people behind Pegasus</small>
+                                        </span>
+                                    </a>
                                     <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre/Purpose">
                                         <span class="dd-icon dd-blue"><i class="bi bi-compass"></i></span>
                                         <span class="dd-text">
                                             <strong>Purpose</strong>
                                             <small>Our mission for young minds</small>
                                         </span>
-                                        <i class="bi bi-arrow-right dd-arrow"></i>
                                     </a>
-                                </li>
-                                <li>
                                     <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre/Position">
                                         <span class="dd-icon dd-teal"><i class="bi bi-bullseye"></i></span>
                                         <span class="dd-text">
                                             <strong>Position</strong>
                                             <small>Where we stand in the industry</small>
                                         </span>
-                                        <i class="bi bi-arrow-right dd-arrow"></i>
                                     </a>
-                                </li>
-                                <li>
                                     <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre/AboutUs">
                                         <span class="dd-icon dd-amber"><i class="bi bi-heart"></i></span>
                                         <span class="dd-text">
                                             <strong>About Us</strong>
-                                            <small>The Pegasus World story</small>
+                                            <small>The Pegasus World overview</small>
                                         </span>
-                                        <i class="bi bi-arrow-right dd-arrow"></i>
                                     </a>
-                                </li>
-                                <li>
                                     <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre/AboutBJain">
                                         <span class="dd-icon dd-purple"><i class="bi bi-building"></i></span>
                                         <span class="dd-text">
                                             <strong>About BJain</strong>
                                             <small>Our parent heritage &amp; group</small>
                                         </span>
-                                        <i class="bi bi-arrow-right dd-arrow"></i>
                                     </a>
-                                </li>
-                            </ul>
+                                </div>
+                            </div>
                         </li>
 
-                        <!-- 2. Our Vision (Separate Top-Level Menu Item) -->
+                        <!-- 2. Our Vision -->
                         <li class="nav-item">
                             <a class="nav-link pegasus-nav-link" href="/OurVision">
                                 Our Vision
@@ -483,7 +530,37 @@
                             </ul>
                         </li>
 
-                        <!-- 4. Events & Milestones -->
+                        <!-- 4. Series (NEW Navbar Item) -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link pegasus-nav-link" href="#" id="navSeries" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Series <i class="bi bi-chevron-down nav-chevron"></i>
+                            </a>
+                            <ul class="dropdown-menu pegasus-dropdown" aria-labelledby="navSeries">
+                                <li><div class="dd-section-label">Trade Catalogue</div></li>
+                                <li>
+                                    <a class="dropdown-item pegasus-dd-item" href="/Marketing/SeriesMarketing?bcNo=SER%2F2627%2F0361">
+                                        <span class="dd-icon dd-purple"><i class="bi bi-collection-play"></i></span>
+                                        <span class="dd-text">
+                                            <strong>Series Catalogue</strong>
+                                            <small>Explore titles, specs &amp; assets</small>
+                                        </span>
+                                        <i class="bi bi-arrow-right dd-arrow"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item pegasus-dd-item" href="/Series">
+                                        <span class="dd-icon dd-rose"><i class="bi bi-journals"></i></span>
+                                        <span class="dd-text">
+                                            <strong>All Series</strong>
+                                            <small>Browse complete series directory</small>
+                                        </span>
+                                        <i class="bi bi-arrow-right dd-arrow"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                        <!-- 5. Events & Milestones -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navEvents" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Events &amp; Milestones <i class="bi bi-chevron-down nav-chevron"></i>
@@ -522,7 +599,7 @@
                             </ul>
                         </li>
 
-                        <!-- 5. In the News -->
+                        <!-- 6. In the News -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navNews" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 In the News <i class="bi bi-chevron-down nav-chevron"></i>
@@ -562,7 +639,7 @@
                             </ul>
                         </li>
 
-                        <!-- 6. Partner With Us (2-Column Grid Dropdown) -->
+                        <!-- 7. Partner With Us (2-Column Grid Dropdown) -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navPartner" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Partner With Us <i class="bi bi-chevron-down nav-chevron"></i>
@@ -616,7 +693,7 @@
                             </div>
                         </li>
 
-                        <!-- 7. Community -->
+                        <!-- 8. Community -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navCommunity" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Community <i class="bi bi-chevron-down nav-chevron"></i>
@@ -645,18 +722,18 @@
                             </ul>
                         </li>
 
-                        <!-- 8. Connect With Us -->
+                        <!-- 9. Connect With Us (Updated Contact link -> /ContactUs) -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navConnect" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 Connect With Us <i class="bi bi-chevron-down nav-chevron"></i>
                             </a>
                             <ul class="dropdown-menu pegasus-dropdown dropdown-menu-end" aria-labelledby="navConnect">
                                 <li>
-                                    <a class="dropdown-item pegasus-dd-item" href="/Connect/Contact">
+                                    <a class="dropdown-item pegasus-dd-item" href="/ContactUs">
                                         <span class="dd-icon dd-blue"><i class="bi bi-telephone"></i></span>
                                         <span class="dd-text">
-                                            <strong>Contact</strong>
-                                            <small>Reach our team directly</small>
+                                            <strong>Contact Us</strong>
+                                            <small>Reach our team &amp; office map</small>
                                         </span>
                                         <i class="bi bi-arrow-right dd-arrow"></i>
                                     </a>
@@ -696,8 +773,8 @@
                     </ul>
 
                     <!-- Highlighted CTA at Right Corner -->
-                    <div class="d-flex mt-2 mt-xl-0 ms-xl-3">
-                        <a asp-area="" asp-page="/PegasusPlus" class="btn btn-pegasus-plus rounded-pill px-4 py-2">
+                    <div class="d-flex mt-2 mt-xl-0 ms-xl-2">
+                        <a asp-area="" asp-page="/PegasusPlus" class="btn btn-pegasus-plus rounded-pill px-3 px-xxl-4 py-2">
                             <i class="bi bi-stars me-1"></i> Pegasus Plus
                         </a>
                     </div>
@@ -725,9 +802,10 @@
                 <div class="col-6 col-lg-2">
                     <h6 class="fw-bold text-warning">Explore</h6>
                     <ul class="list-unstyled small footer-links">
-                        <li><a href="/WhoWeAre/Purpose">Who We Are</a></li>
+                        <li><a href="/OurStory">Our Story</a></li>
+                        <li><a href="/WhoWeAre">Leadership Team</a></li>
                         <li><a href="/OurVision">Our Vision</a></li>
-                        <li><a href="/WhoWeAre/AboutUs">About Us</a></li>
+                        <li><a href="/Marketing/SeriesMarketing?bcNo=SER%2F2627%2F0361">Series Catalogue</a></li>
                         <li><a href="/PegasusPlus">Pegasus Plus</a></li>
                     </ul>
                 </div>
@@ -743,7 +821,7 @@
                 <div class="col-lg-3">
                     <h6 class="fw-bold text-warning">Connect With Us</h6>
                     <ul class="list-unstyled small footer-links">
-                        <li><a href="/Connect/Contact">Contact</a></li>
+                        <li><a href="/ContactUs">Contact Us</a></li>
                         <li><a href="/Connect/Map">Map &amp; Locations</a></li>
                         <li><a href="/Connect/Social">Social Media</a></li>
                         <li><a href="/Connect/Downloads">Downloads</a></li>
@@ -769,59 +847,59 @@
 
     <!-- Shared Layout JavaScript -->
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const scrollTopBtn = document.getElementById("scrollTopBtn");
+            document.addEventListener("DOMContentLoaded", function () {
+                const scrollTopBtn = document.getElementById("scrollTopBtn");
 
-            // 1. Back-to-top button visibility on scroll
-            window.addEventListener("scroll", function () {
+                // 1. Back-to-top button visibility on scroll
+                window.addEventListener("scroll", function () {
+                    if (scrollTopBtn) {
+                        scrollTopBtn.style.display = window.scrollY > 300 ? "flex" : "none";
+                    }
+                });
+
                 if (scrollTopBtn) {
-                    scrollTopBtn.style.display = window.scrollY > 300 ? "flex" : "none";
+                    scrollTopBtn.addEventListener("click", function () {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
                 }
-            });
 
-            if (scrollTopBtn) {
-                scrollTopBtn.addEventListener("click", function () {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                // 2. Smooth desktop hover dropdowns (keeps tap-to-open on mobile/tablet)
+                const dropdowns = document.querySelectorAll(".pegasus-navbar .dropdown");
+                dropdowns.forEach(function (dropdown) {
+                    const toggle = dropdown.querySelector('[data-bs-toggle="dropdown"]');
+                    if (!toggle) return;
+
+                    dropdown.addEventListener("mouseenter", function () {
+                        if (window.innerWidth >= 1200) {
+                            bootstrap.Dropdown.getOrCreateInstance(toggle).show();
+                        }
+                    });
+
+                    dropdown.addEventListener("mouseleave", function () {
+                        if (window.innerWidth >= 1200) {
+                            bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+                        }
+                    });
                 });
-            }
 
-            // 2. Smooth desktop hover dropdowns (keeps tap-to-open on mobile/tablet)
-            const dropdowns = document.querySelectorAll(".pegasus-navbar .dropdown");
-            dropdowns.forEach(function (dropdown) {
-                const toggle = dropdown.querySelector('[data-bs-toggle="dropdown"]');
-                if (!toggle) return;
+                // 3. Highlight active nav item (handles both plain paths and query-string routes)
+                const currentPath = window.location.pathname.toLowerCase();
 
-                dropdown.addEventListener("mouseenter", function () {
-                    if (window.innerWidth >= 1200) {
-                        bootstrap.Dropdown.getOrCreateInstance(toggle).show();
+                document.querySelectorAll(".pegasus-navbar .pegasus-nav-link").forEach(function (link) {
+                    const hrefPath = (link.getAttribute("href") || "").split("?")[0].toLowerCase();
+                    if (hrefPath && hrefPath !== "#" && hrefPath !== "/" && currentPath.startsWith(hrefPath)) {
+                        link.classList.add("active");
                     }
                 });
 
-                dropdown.addEventListener("mouseleave", function () {
-                    if (window.innerWidth >= 1200) {
-                        bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+                document.querySelectorAll(".pegasus-navbar .dropdown-item").forEach(function (item) {
+                    const hrefPath = (item.getAttribute("href") || "").split("?")[0].toLowerCase();
+                    if (hrefPath && hrefPath !== "/" && currentPath.startsWith(hrefPath)) {
+                        const parentToggle = item.closest(".dropdown")?.querySelector(".pegasus-nav-link");
+                        if (parentToggle) parentToggle.classList.add("active");
                     }
                 });
             });
-
-            // 3. Highlight active nav item (both direct links and dropdown parents)
-            const currentPath = window.location.pathname.toLowerCase();
-
-            document.querySelectorAll(".pegasus-navbar .pegasus-nav-link").forEach(function (link) {
-                const href = (link.getAttribute("href") || "").toLowerCase();
-                if (href && href !== "#" && href !== "/" && currentPath.startsWith(href)) {
-                    link.classList.add("active");
-                }
-            });
-
-            document.querySelectorAll(".pegasus-navbar .dropdown-item").forEach(function (item) {
-                const href = (item.getAttribute("href") || "").toLowerCase();
-                if (href && href !== "/" && currentPath.startsWith(href)) {
-                    const parentToggle = item.closest(".dropdown")?.querySelector(".pegasus-nav-link");
-                    if (parentToggle) parentToggle.classList.add("active");
-                }
-            });
-        });
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

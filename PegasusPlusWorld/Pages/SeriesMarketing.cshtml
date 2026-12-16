@@ -1,0 +1,3018 @@
+﻿@model PegasusPlusWorld.Models.ViewModels.SeriesMarketingViewModel
+@using System
+@using System.Text.Json
+@using System.Linq
+@using System.Collections.Generic
+@{
+    Layout = null;
+    var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var titlesJson = JsonSerializer.Serialize(Model.Titles, jsonOptions);
+
+    string? FirstText(params string?[] values) => values.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+
+    string? SafeUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var url = value.Trim();
+        if (url.Any(char.IsControl) || url.Contains('\\')) return null;
+        if (url.StartsWith("/") && !url.StartsWith("//")) return url;
+        if (url.StartsWith("//")) return Uri.TryCreate("https:" + url, UriKind.Absolute, out var protocolRelative) && !string.IsNullOrEmpty(protocolRelative.Host) ? url : null;
+        if (Uri.TryCreate(url, UriKind.Absolute, out var absolute))
+            return absolute.Scheme == Uri.UriSchemeHttp || absolute.Scheme == Uri.UriSchemeHttps ? url : null;
+        return Uri.TryCreate(url, UriKind.Relative, out _) && !System.Text.RegularExpressions.Regex.IsMatch(url, @"^[a-zA-Z][a-zA-Z0-9+.-]*:") ? url : null;
+    }
+
+    string? GetYouTubeEmbed(string? value)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https")) return null;
+        var host = uri.Host.ToLowerInvariant();
+        string? id = null;
+        if (host == "youtu.be") id = uri.AbsolutePath.Trim('/').Split('/').FirstOrDefault();
+        else if (host == "youtube.com" || host.EndsWith(".youtube.com") || host == "youtube-nocookie.com" || host.EndsWith(".youtube-nocookie.com"))
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(uri.AbsolutePath, @"^/(?:embed|shorts|live)/([A-Za-z0-9_-]{11})(?:/|$)");
+            if (match.Success) id = match.Groups[1].Value;
+            else if (uri.AbsolutePath == "/watch")
+            {
+                var query = System.Text.RegularExpressions.Regex.Match(uri.Query, @"(?:[?&])v=([A-Za-z0-9_-]{11})(?:&|$)");
+                if (query.Success) id = query.Groups[1].Value;
+            }
+        }
+        return id != null && System.Text.RegularExpressions.Regex.IsMatch(id, @"^[A-Za-z0-9_-]{11}$") ? $"https://www.youtube-nocookie.com/embed/{id}" : null;
+    }
+
+    var heroCovers = Model.Titles
+        .Select(t => (TitleId: t.TitleId, Url: SafeUrl(t.CoverUrl), Name: t.TitleName))
+        .Where(x => x.Url != null)
+        .Take(4)
+        .ToList();
+    var seriesOverviewImage = SafeUrl(Model.TitlesInSeriesImageUrl);
+
+    var trailerUrl = SafeUrl(Model.SeriesTrailerUrl);
+    var seriesYtEmbed = Model.IsSeriesTrailerYouTube ? GetYouTubeEmbed(trailerUrl) : null;
+
+    var contentBlocks = new List<(string Title, string? Body)>
+    {
+        ("About the Series", Model.AboutSeries),
+        ("Concept Brief", Model.ConceptBrief),
+        ("Sales Highlight", Model.SalesHighlight),
+        ("Why Would It Sell?", Model.WhyWouldItSell),
+        ("Why Children Like It (Skills & Benefits)", Model.WhyChildrenLikeIt),
+        ("Why Parents Like It", Model.WhyParentsLikeIt),
+        ("Editorial Specials & Features", Model.EditorialSpecials),
+        ("Production Specials & Novelty Info", Model.NoveltyInfo),
+        ("Safety & Usage Instructions", Model.SafetyAndUsageInstructions),
+        ("Awards & Milestones", Model.AwardsAndMilestones)
+    }.Where(b => !string.IsNullOrWhiteSpace(b.Body)).ToList();
+
+    var seriesSpecs = new (string Label, string? Value)[]
+    {
+        ("Series ID", Model.BcNo),
+        ("Number of Titles", Model.Titles.Count > 0 ? $"{Model.Titles.Count} {(Model.Titles.Count == 1 ? "title" : "titles")}" : null),
+        ("Age Group", Model.AgeRange),
+        ("Audience", Model.Audience),
+        ("Format / Binding", FirstText(Model.PackagingName, Model.FormatName)),
+        ("Language", Model.LanguageName),
+        ("Authors", Model.Authors?.Any() == true ? string.Join(", ", Model.Authors) : null),
+        ("Distribution Rights", Model.DistributionRights),
+        ("Country of Origin", Model.CountryOfManufacture),
+        ("Edition", Model.Edition),
+        ("US Pub Date", Model.UsPubDate),
+        ("ROW Release Date", Model.RowReleaseDate)
+    }.Where(s => !string.IsNullOrWhiteSpace(s.Value)).ToList();
+
+    var hasTaxonomy = Model.SubCategories?.Any() == true
+        || Model.CustomerProfiles?.Any() == true
+        || Model.BisacCodes?.Any() == true
+        || Model.Keywords?.Any() == true;
+
+    var hasTradeInfo = contentBlocks.Any() || seriesSpecs.Any() || hasTaxonomy;
+
+    // Collect ALL image assets belonging to this series (clearly named) for Media & Assets + ZIP export
+    var allSeriesMediaImages = new List<(string Url, string Group, string Label, string FileBase)>();
+    var seenMediaUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    void AddMediaImage(string? rawUrl, string group, string label, string fileBase)
+    {
+        var safe = SafeUrl(rawUrl);
+        if (safe != null && seenMediaUrls.Add(safe))
+        {
+            allSeriesMediaImages.Add((safe, group, label, fileBase));
+        }
+    }
+
+    if (seriesOverviewImage != null)
+        AddMediaImage(seriesOverviewImage, "Series", $"{Model.SeriesName} — Series Overview", "Series-Overview");
+
+    if (Model.SeriesAssets != null)
+    {
+        var idx = 1;
+        foreach (var asset in Model.SeriesAssets)
+        {
+            var lbl = FirstText(asset.Label, $"Series Asset {idx}")!;
+            AddMediaImage(asset.Url, "Series", $"{Model.SeriesName} — {lbl}", $"Series-{lbl}");
+            idx++;
+        }
+    }
+
+    foreach (var t in Model.Titles)
+    {
+        var prefix = !string.IsNullOrWhiteSpace(t.ISBN) ? t.ISBN : t.TitleName;
+        if (!string.IsNullOrWhiteSpace(t.CoverUrl))
+            AddMediaImage(t.CoverUrl, t.TitleName ?? "Title", $"{t.TitleName} — Front Cover", $"{prefix}-Front-Cover");
+
+        if (t.Assets != null)
+        {
+            var aIdx = 1;
+            foreach (var asset in t.Assets)
+            {
+                var lbl = FirstText(asset.Label, $"Asset {aIdx}")!;
+                AddMediaImage(asset.Url, t.TitleName ?? "Title", $"{t.TitleName} — {lbl}", $"{prefix}-{lbl}");
+                aIdx++;
+            }
+        }
+    }
+
+    var allSeriesVideos = new List<(string Url, string Label)>();
+    if (trailerUrl != null) allSeriesVideos.Add((trailerUrl, $"{Model.SeriesName} — Series Trailer"));
+    foreach (var t in Model.Titles)
+    {
+        if (t.Videos != null)
+        {
+            foreach (var v in t.Videos)
+            {
+                var vUrl = SafeUrl(v.Url);
+                if (vUrl != null) allSeriesVideos.Add((vUrl, $"{t.TitleName} — {FirstText(v.AssetType, "Title Video")}"));
+            }
+        }
+    }
+
+    var hasMediaAssets = allSeriesMediaImages.Any() || allSeriesVideos.Any();
+
+    var eyebrowParts = new[] { Model.CategoryName, Model.SegmentName }
+        .Where(x => !string.IsNullOrWhiteSpace(x))
+        .ToList();
+    var eyebrowText = eyebrowParts.Any() ? string.Join(" / ", eyebrowParts) : FirstText(Model.AgeRange, Model.BrandName, "Pegasus");
+    var brandName = FirstText(Model.BrandName, "Pegasus")!.ToUpperInvariant();
+    var tintClasses = new[] { "tint-lavender", "tint-mint", "tint-blush", "tint-sage" };
+
+    var seriesExportObj = new
+    {
+        Brand = Model.BrandName,
+        SeriesName = Model.SeriesName,
+        SeriesId = Model.BcNo,
+        Category = Model.CategoryName,
+        Segment = Model.SegmentName,
+        AgeGroup = Model.AgeRange,
+        Audience = Model.Audience,
+        Format = Model.FormatName,
+        Packaging = Model.PackagingName,
+        Language = Model.LanguageName,
+        NumberOfTitles = Model.Titles.Count,
+        Authors = Model.Authors != null ? string.Join(", ", Model.Authors) : "",
+        DistributionRights = Model.DistributionRights,
+        CountryOfOrigin = Model.CountryOfManufacture,
+        Edition = Model.Edition,
+        UsPubDate = Model.UsPubDate,
+        RowReleaseDate = Model.RowReleaseDate,
+        FiftyCharHook = Model.FiftyCharHook,
+        OneLineDescription = Model.OneLineDescription,
+        AboutSeries = Model.AboutSeries,
+        ConceptBrief = Model.ConceptBrief,
+        SalesHighlight = Model.SalesHighlight,
+        WhyWouldItSell = Model.WhyWouldItSell,
+        WhyChildrenLikeIt = Model.WhyChildrenLikeIt,
+        WhyParentsLikeIt = Model.WhyParentsLikeIt,
+        EditorialSpecials = Model.EditorialSpecials,
+        NoveltyInfo = Model.NoveltyInfo,
+        SafetyAndUsageInstructions = Model.SafetyAndUsageInstructions,
+        AwardsAndMilestones = Model.AwardsAndMilestones,
+        SubCategories = Model.SubCategories != null ? string.Join(", ", Model.SubCategories) : "",
+        CustomerProfiles = Model.CustomerProfiles != null ? string.Join(", ", Model.CustomerProfiles) : "",
+        BisacCodes = Model.BisacCodes != null ? string.Join(", ", Model.BisacCodes) : "",
+        Keywords = Model.Keywords != null ? string.Join(", ", Model.Keywords) : "",
+        SeriesImageUrl = seriesOverviewImage ?? "",
+        SeriesAssetUrls = Model.SeriesAssets?.Select(a => new { Url = SafeUrl(a.Url), Label = a.Label }).Where(a => a.Url != null).ToList()
+    };
+    var seriesExportJson = JsonSerializer.Serialize(seriesExportObj, jsonOptions);
+    var allMediaJson = JsonSerializer.Serialize(
+        allSeriesMediaImages.Select(m => new { url = m.Url, group = m.Group, label = m.Label, fileBase = m.FileBase }),
+        jsonOptions
+    );
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>@Model.SeriesName — @brandName Trade Catalogue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- ExcelJS for embedded cell images + JSZip for ZIP downloads -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+    <style>
+        :root {
+            --page-bg: #f8f8f7;
+            --card-bg: #ffffff;
+            --ink: #1e2028;
+            --ink-soft: #3a3d4a;
+            --muted: #5c606e;
+            --quiet: #7a7e8c;
+            --pegasus-red: #9e2a3b;
+            --plum: #533d78;
+            --plum-hover: #412f60;
+            --plum-soft: #efeaf8;
+            --hero-bg: #f0ecf7;
+            --line: #e7e5e1;
+            --line-soft: #efede9;
+            --tint-lavender: #f0ecf8;
+            --tint-mint: #e3f2f0;
+            --tint-blush: #faeef2;
+            --tint-sage: #eff3e5;
+            --gutter: clamp(16px, 2.4vw, 36px);
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color-scheme: light;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--page-bg);
+            color: var(--ink);
+            font-family: var(--font);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+            body.modal-open {
+                overflow: hidden;
+            }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            color: inherit;
+        }
+
+            button:disabled {
+                opacity: .55;
+                cursor: wait;
+            }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        h1, h2, h3, h4, p, dl, dd {
+            margin: 0;
+        }
+
+        h1, h2, h3, h4 {
+            overflow-wrap: anywhere;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--plum);
+            outline-offset: 2px;
+        }
+
+        .icon {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: none;
+            vertical-align: middle;
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 100%;
+            margin-inline: auto;
+            padding-inline: var(--gutter);
+            min-width: 0;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.2;
+            white-space: nowrap;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+
+        .btn-sm {
+            min-height: 36px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+        }
+
+        .btn-plum {
+            background: var(--plum);
+            color: #fff;
+            border-color: var(--plum);
+        }
+
+            .btn-plum:hover:not(:disabled) {
+                background: var(--plum-hover);
+                border-color: var(--plum-hover);
+            }
+
+        .btn-white {
+            background: #fff;
+            color: var(--ink);
+            border-color: var(--line);
+        }
+
+            .btn-white:hover:not(:disabled) {
+                border-color: #cfcdd4;
+                background: #fcfcfb;
+            }
+
+        /* =========================================================
+                   1. TOP HEADER BAR
+                   ========================================================= */
+        .site-header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 62px;
+        }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 14px;
+            min-width: 0;
+            cursor: pointer;
+            background: none;
+            border: 0;
+            padding: 0;
+        }
+
+        .brand-pegasus {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: .01em;
+            color: var(--pegasus-red);
+            line-height: 1;
+        }
+
+        .brand-catalogue {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+        }
+
+        .page-indicator {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+                   MAIN WRAPPER
+                   ========================================================= */
+        .page-main {
+            flex: 1 0 auto;
+            padding-block: 26px 48px;
+        }
+
+        /* =========================================================
+                   PAGE 1: SERIES OVERVIEW (01 / Series overview)
+                   ========================================================= */
+        .series-view {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Hero Banner matching Reference Proportions */
+        .hero-banner {
+            background: var(--hero-bg);
+            border-radius: 16px;
+            padding: clamp(28px, 3.6vw, 48px) clamp(26px, 3.6vw, 52px);
+            display: grid;
+            grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+            gap: clamp(28px, 3.8vw, 56px);
+            align-items: center;
+        }
+
+        .hero-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .hero-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            color: var(--plum);
+        }
+
+        .hero-title {
+            font-size: clamp(34px, 3.8vw, 52px);
+            font-weight: 800;
+            line-height: 1.06;
+            letter-spacing: -.028em;
+            color: var(--ink);
+        }
+
+        .hero-lead {
+            font-size: 15px;
+            line-height: 1.55;
+            color: var(--muted);
+            max-width: 48ch;
+            white-space: pre-line;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        /* Hero Right: Staggered Front Covers Fan */
+        .hero-visual-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .hero-covers-fan {
+            display: grid;
+            grid-template-columns: repeat(var(--fan-count, 4), minmax(0, 1fr));
+            gap: clamp(10px, 1.3vw, 18px);
+            width: 100%;
+            align-items: center;
+            padding-bottom: 10px;
+        }
+
+        .hero-fan-card {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+            transition: transform .18s ease;
+        }
+
+            .hero-fan-card:nth-child(even) {
+                transform: translateY(16px);
+            }
+
+            .hero-fan-card:hover {
+                transform: translateY(-4px);
+            }
+
+            .hero-fan-card:nth-child(even):hover {
+                transform: translateY(12px);
+            }
+
+            .hero-fan-card img {
+                width: 100%;
+                aspect-ratio: 3 / 3.9;
+                object-fit: contain;
+                background: #fff;
+                border-radius: 3px;
+                box-shadow: 0 8px 20px rgba(30, 32, 40, .1);
+            }
+
+        .hero-single-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            cursor: zoom-in;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+            .hero-single-btn img {
+                max-height: clamp(200px, 21vw, 270px);
+                width: auto;
+                max-width: 100%;
+                object-fit: contain;
+            }
+
+        .hero-caption {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink-soft);
+        }
+
+        /* Titles Section */
+        .titles-section {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .titles-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .section-heading {
+            font-size: clamp(21px, 2vw, 25px);
+            font-weight: 800;
+            letter-spacing: -.02em;
+            color: var(--ink);
+        }
+
+        .titles-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            width: clamp(220px, 22vw, 290px);
+            height: 40px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+            .search-input::placeholder {
+                color: var(--muted);
+            }
+
+            .search-input:focus {
+                outline: none;
+                border-color: var(--plum);
+            }
+
+        .view-toggle {
+            display: inline-flex;
+            padding: 3px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            gap: 2px;
+        }
+
+            .view-toggle button {
+                border: 0;
+                background: transparent;
+                padding: 7px 18px;
+                border-radius: 6px;
+                font-size: 12.5px;
+                font-weight: 600;
+                color: var(--muted);
+                transition: background .15s, color .15s;
+            }
+
+                .view-toggle button[aria-pressed="true"] {
+                    background: var(--plum-soft);
+                    color: var(--plum);
+                }
+
+        /* 4-Column White Bordered Cards */
+        .titles-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .title-card {
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 9px;
+            cursor: pointer;
+            transition: border-color .16s, box-shadow .16s, transform .16s;
+            min-width: 0;
+        }
+
+            .title-card:hover {
+                border-color: #d3cfdf;
+                box-shadow: 0 8px 22px rgba(30, 32, 40, .06);
+                transform: translateY(-2px);
+            }
+
+        .card-stage {
+            position: relative;
+            border-radius: 10px;
+            padding: 18px 16px;
+            height: clamp(210px, 16vw, 260px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .tint-lavender {
+            background: var(--tint-lavender);
+        }
+
+        .tint-mint {
+            background: var(--tint-mint);
+        }
+
+        .tint-blush {
+            background: var(--tint-blush);
+        }
+
+        .tint-sage {
+            background: var(--tint-sage);
+        }
+
+        .card-stage img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            box-shadow: 0 6px 16px rgba(30, 32, 40, .1);
+            border-radius: 2px;
+        }
+
+        .cover-placeholder {
+            display: grid;
+            place-items: center;
+            gap: 6px;
+            color: var(--quiet);
+            font-size: 12px;
+        }
+
+        .card-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            padding: 14px 10px 6px;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--ink);
+        }
+
+        .card-desc {
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-isbn {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-top: 2px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 12px;
+            margin-top: 12px;
+            border-top: 1px solid var(--line-soft);
+            font-size: 12px;
+        }
+
+        .card-meta {
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-link {
+            border: 0;
+            background: none;
+            padding: 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--plum);
+            white-space: nowrap;
+        }
+
+        /* List Table View */
+        .titles-table-wrap {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        .titles-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+            .titles-table th {
+                padding: 12px 16px;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: .06em;
+                text-transform: uppercase;
+                color: var(--quiet);
+                background: #faf9f7;
+                border-bottom: 1px solid var(--line);
+                white-space: nowrap;
+            }
+
+            .titles-table td {
+                padding: 12px 16px;
+                border-bottom: 1px solid var(--line-soft);
+                vertical-align: middle;
+            }
+
+            .titles-table tbody tr {
+                cursor: pointer;
+                transition: background .12s;
+            }
+
+                .titles-table tbody tr:hover {
+                    background: #faf9f7;
+                }
+
+                .titles-table tbody tr:last-child td {
+                    border-bottom: 0;
+                }
+
+        .list-title-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 220px;
+        }
+
+        .list-thumb {
+            width: 36px;
+            height: 48px;
+            object-fit: contain;
+            background: var(--tint-lavender);
+            border-radius: 4px;
+            padding: 3px;
+            flex: none;
+        }
+
+        /* Bottom Horizontal Tabs with Clear + / − Toggle */
+        .bottom-tabs-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-top: 6px;
+        }
+
+        .bottom-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .bottom-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--line);
+            background: #fff;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--ink);
+            transition: border-color .15s, background .15s, color .15s;
+        }
+
+            .bottom-tab-btn:hover {
+                border-color: var(--plum);
+                color: var(--plum);
+            }
+
+            .bottom-tab-btn[aria-expanded="true"] {
+                border-color: var(--plum);
+                background: var(--plum-soft);
+                color: var(--plum);
+            }
+
+        .tab-plus-badge {
+            display: inline-grid;
+            place-items: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--page-bg);
+            border: 1px solid var(--line);
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--plum);
+        }
+
+        .bottom-tab-btn[aria-expanded="true"] .tab-plus-badge {
+            background: var(--plum);
+            border-color: var(--plum);
+            color: #fff;
+        }
+
+            .bottom-tab-btn[aria-expanded="true"] .tab-plus-badge::before {
+                content: "−";
+            }
+
+        .bottom-tab-btn[aria-expanded="false"] .tab-plus-badge::before {
+            content: "+";
+        }
+
+        .drawer-panel {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .drawer-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+        .trade-specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 16px 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--line-soft);
+        }
+
+            .trade-specs-grid dt {
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: .07em;
+                text-transform: uppercase;
+                color: var(--quiet);
+                margin-bottom: 3px;
+            }
+
+            .trade-specs-grid dd {
+                font-size: 13.5px;
+                font-weight: 600;
+                color: var(--ink);
+            }
+
+        .editorial-blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 32px;
+        }
+
+        .editorial-block h3 {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--plum);
+            margin-bottom: 6px;
+        }
+
+        .editorial-block p {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--muted);
+            white-space: pre-line;
+        }
+
+        .taxonomy-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .taxonomy-row {
+            display: grid;
+            grid-template-columns: 160px minmax(0, 1fr);
+            gap: 10px 16px;
+            align-items: baseline;
+        }
+
+        .taxonomy-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--quiet);
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            display: inline-flex;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--page-bg);
+            border: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--ink-soft);
+        }
+
+        .video-frame {
+            max-width: 820px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #14161f;
+            border: 1px solid var(--line);
+        }
+
+            .video-frame iframe {
+                display: block;
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                border: 0;
+            }
+
+            .video-frame video {
+                display: block;
+                width: 100%;
+                max-height: 460px;
+            }
+
+        .assets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .asset-card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: border-color .15s;
+        }
+
+            .asset-card:hover {
+                border-color: var(--plum);
+            }
+
+        .asset-img-btn {
+            border: 0;
+            padding: 12px;
+            background: var(--page-bg);
+            border-bottom: 1px solid var(--line-soft);
+            height: 160px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: zoom-in;
+        }
+
+            .asset-img-btn img {
+                max-height: 100%;
+                max-width: 100%;
+                object-fit: contain;
+            }
+
+        .asset-card-foot {
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .asset-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .asset-dl-icon {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--plum);
+            display: inline-grid;
+            place-items: center;
+        }
+
+            .asset-dl-icon:hover {
+                background: var(--plum-soft);
+                border-color: var(--plum);
+            }
+
+        .empty-state {
+            padding: 36px 20px;
+            text-align: center;
+            color: var(--muted);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        /* =========================================================
+                   PAGE 2: BOOK DETAIL VIEW (02 / Book detail)
+                   ========================================================= */
+        .detail-view {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .detail-top-header {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            width: fit-content;
+            border: 0;
+            background: none;
+            padding: 2px 0;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 4px;
+        }
+
+            .back-link:hover {
+                color: var(--plum);
+            }
+
+        .detail-title {
+            font-size: clamp(28px, 3vw, 38px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -.025em;
+            color: var(--ink);
+        }
+
+        .detail-eyebrow {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, .78fr) minmax(0, 1.02fr);
+            gap: clamp(28px, 4vw, 56px);
+            align-items: start;
+        }
+
+        .detail-media-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .detail-cover-stage {
+            position: relative;
+            border-radius: 14px;
+            padding: clamp(24px, 3vw, 40px);
+            min-height: clamp(320px, 36vw, 470px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-cover-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            cursor: zoom-in;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+            .detail-cover-btn img {
+                max-height: clamp(280px, 32vw, 410px);
+                max-width: 100%;
+                object-fit: contain;
+                box-shadow: 0 10px 26px rgba(30, 32, 40, .12);
+                border-radius: 2px;
+            }
+
+        .stage-quick-dl {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 7px;
+            border: 1px solid rgba(30, 32, 40, .12);
+            background: rgba(255, 255, 255, .92);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--ink);
+            backdrop-filter: blur(4px);
+        }
+
+            .stage-quick-dl:hover {
+                background: #fff;
+                border-color: var(--plum);
+                color: var(--plum);
+            }
+
+        /* Clean 3-4 Category Tabs (Front cover | Sample spreads | Back cover | More assets) */
+        .detail-media-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 10px;
+        }
+
+        .detail-media-tab {
+            border: 0;
+            background: none;
+            padding: 2px 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            transition: color .15s;
+        }
+
+            .detail-media-tab:hover {
+                color: var(--ink);
+            }
+
+            .detail-media-tab[aria-pressed="true"] {
+                font-weight: 700;
+                color: var(--ink);
+            }
+
+        /* Sub-thumbnails when a tab (like Sample spreads) has multiple images */
+        .detail-sub-thumbs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .sub-thumb-btn {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            width: 78px;
+            padding: 5px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            transition: border-color .15s;
+        }
+
+            .sub-thumb-btn[aria-pressed="true"] {
+                border-color: var(--plum);
+                box-shadow: inset 0 0 0 1px var(--plum);
+            }
+
+            .sub-thumb-btn img {
+                width: 100%;
+                height: 54px;
+                object-fit: contain;
+            }
+
+            .sub-thumb-btn span {
+                font-size: 10px;
+                font-weight: 600;
+                color: var(--muted);
+                width: 100%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                text-align: center;
+            }
+
+        .detail-media-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .detail-videos {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 8px;
+        }
+
+            .detail-videos h4 {
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .07em;
+                color: var(--quiet);
+            }
+
+        .video-pill-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 14px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--plum);
+        }
+
+            .video-pill-link:hover {
+                border-color: var(--plum);
+            }
+
+        .detail-info-col {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            min-width: 0;
+            padding-top: 4px;
+        }
+
+        .detail-meta-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .detail-isbn {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .detail-format-lang {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .detail-lead {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--muted);
+            margin-top: -10px;
+            white-space: pre-line;
+        }
+
+        .metrics-card {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 18px 22px;
+        }
+
+            .metrics-card dt {
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: .07em;
+                text-transform: uppercase;
+                color: var(--quiet);
+                margin-bottom: 5px;
+            }
+
+            .metrics-card dd {
+                font-size: 17px;
+                font-weight: 800;
+                color: var(--ink);
+                letter-spacing: -.01em;
+            }
+
+        .detail-section-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 10px;
+        }
+
+        .spec-table {
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid var(--line);
+        }
+
+        .spec-row {
+            display: grid;
+            grid-template-columns: minmax(170px, 34%) minmax(0, 1fr);
+            gap: 16px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line-soft);
+            font-size: 13px;
+        }
+
+            .spec-row dt {
+                color: var(--muted);
+            }
+
+            .spec-row dd {
+                font-weight: 600;
+                color: var(--ink);
+                overflow-wrap: anywhere;
+            }
+
+        .prices-line {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prices-sep {
+            color: var(--quiet);
+            font-weight: 400;
+        }
+
+        .detail-accordion {
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+        }
+
+            .detail-accordion > summary {
+                list-style: none;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 15px 0;
+                cursor: pointer;
+                font-size: 14.5px;
+                font-weight: 600;
+                color: var(--plum);
+            }
+
+                .detail-accordion > summary::-webkit-details-marker {
+                    display: none;
+                }
+
+        .accordion-plus {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--ink-soft);
+            line-height: 1;
+        }
+
+        .detail-accordion[open] > summary .accordion-plus::before {
+            content: "−";
+        }
+
+        .detail-accordion:not([open]) > summary .accordion-plus::before {
+            content: "+";
+        }
+
+        .detail-accordion-body {
+            padding-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .desc-block h4 {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--quiet);
+            margin-bottom: 4px;
+        }
+
+        .desc-block p {
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: var(--muted);
+            white-space: pre-line;
+        }
+
+        /* =========================================================
+                   FOOTER
+                   ========================================================= */
+        .site-footer {
+            border-top: 1px solid var(--line);
+            padding-block: 18px;
+            font-size: 11.5px;
+            color: var(--quiet);
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .footer-right {
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+        }
+
+        /* =========================================================
+                   MODALS: TRAILER & LIGHTBOX
+                   ========================================================= */
+        dialog::backdrop {
+            background: rgba(18, 20, 28, .82);
+            backdrop-filter: blur(4px);
+        }
+
+        .trailer-modal {
+            width: min(920px, calc(100% - 32px));
+            max-width: none;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 14px;
+            background: #14161f;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .trailer-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+        }
+
+        .trailer-modal-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .modal-close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .25);
+            background: rgba(255, 255, 255, .1);
+            color: #fff;
+            display: grid;
+            place-items: center;
+        }
+
+            .modal-close-btn:hover {
+                background: rgba(255, 255, 255, .2);
+            }
+
+        .trailer-modal-body {
+            background: #000;
+        }
+
+            .trailer-modal-body iframe {
+                display: block;
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                border: 0;
+            }
+
+            .trailer-modal-body video {
+                display: block;
+                width: 100%;
+                max-height: 75vh;
+            }
+
+        .lightbox {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            border: 0;
+            margin: 0;
+            padding: 20px;
+            background: rgba(18, 20, 28, .94);
+            color: #fff;
+        }
+
+            .lightbox[open] {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+            }
+
+        .lightbox-actions {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lightbox figure {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            max-width: 100%;
+        }
+
+        .lightbox img {
+            max-height: calc(100dvh - 115px);
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .lightbox figcaption {
+            font-size: 13px;
+            color: #d5d8e2;
+            text-align: center;
+        }
+
+        /* =========================================================
+                   RESPONSIVE BREAKPOINTS
+                   ========================================================= */
+        @@media (max-width: 1100px) {
+            .titles-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @@media (max-width: 900px) {
+            .hero-banner {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .detail-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .editorial-blocks-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @@media (max-width: 700px) {
+            .titles-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+
+            .card-stage {
+                height: 195px;
+                padding: 14px;
+            }
+
+            .taxonomy-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 4px;
+            }
+
+            .metrics-card {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                padding: 14px;
+            }
+
+                .metrics-card dd {
+                    font-size: 15px;
+                }
+        }
+
+        @@media (max-width: 500px) {
+            .titles-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .titles-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .metrics-card {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
+
+            .spec-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 2px;
+            }
+
+            .brand-catalogue {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" focusable="false">
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v15" /></symbol>
+        <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" /></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16" /></symbol>
+    </svg>
+
+    <!-- 1. Top Header -->
+    <header class="site-header">
+        <div class="shell header-inner">
+            <button type="button" id="brandHomeBtn" class="brand-lockup" aria-label="Back to series overview">
+                <span class="brand-pegasus">@brandName</span>
+                <span class="brand-catalogue">TRADE CATALOGUE</span>
+            </button>
+            <span id="pageIndicator" class="page-indicator">01 / Series overview</span>
+        </div>
+    </header>
+
+    <main class="shell page-main">
+        <!-- =========================================================
+             PAGE 1: SERIES OVERVIEW
+             ========================================================= -->
+        <div id="seriesOverviewPage" class="series-view">
+            <!-- Hero Banner -->
+            <section class="hero-banner" aria-labelledby="seriesTitle">
+                <div class="hero-copy">
+                    <p class="hero-eyebrow">@eyebrowText</p>
+                    <h1 id="seriesTitle" class="hero-title">@Model.SeriesName</h1>
+
+                    @if (!string.IsNullOrWhiteSpace(FirstText(Model.OneLineDescription, Model.FiftyCharHook)))
+                    {
+                        <p class="hero-lead">@FirstText(Model.OneLineDescription, Model.FiftyCharHook)</p>
+                    }
+
+                    <div class="hero-actions">
+                        <button type="button" id="downloadTitleListBtn" class="btn btn-plum">
+                            Download title list (XLSX)
+                        </button>
+                        @if (trailerUrl != null)
+                        {
+                            <button type="button" id="watchTrailerBtn" class="btn btn-white">
+                                Watch trailer
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Hero Right: Staggered Front Covers -->
+                <div class="hero-visual-col">
+                    @if (heroCovers.Any())
+                    {
+                        <div class="hero-covers-fan" style="--fan-count:@heroCovers.Count;">
+                            @foreach (var c in heroCovers)
+                            {
+                                <button type="button" class="hero-fan-card" data-open-hero-title="@c.TitleId" title="View @c.Name" aria-label="View @c.Name">
+                                    <img src="@c.Url" alt="@c.Name" fetchpriority="high" />
+                                </button>
+                            }
+                        </div>
+                    }
+                    else if (seriesOverviewImage != null)
+                    {
+                        <button type="button" class="hero-single-btn" data-lightbox-url="@seriesOverviewImage" data-lightbox-caption="@Model.SeriesName" aria-label="Enlarge series image">
+                            <img src="@seriesOverviewImage" alt="@Model.SeriesName" fetchpriority="high" />
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="cover-placeholder" style="width:100%;min-height:200px;">
+                            <svg class="icon"><use href="#i-book" /></svg>
+                            <span>Covers not available</span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.FiftyCharHook) && !string.Equals(Model.FiftyCharHook, Model.OneLineDescription, StringComparison.OrdinalIgnoreCase))
+                    {
+                        <p class="hero-caption">@Model.FiftyCharHook</p>
+                    }
+                </div>
+            </section>
+
+            <!-- Titles in This Series -->
+            <section id="titles" class="titles-section" aria-labelledby="titlesHeading">
+                <div class="titles-bar">
+                    <h2 id="titlesHeading" class="section-heading">Titles in this series</h2>
+
+                    @if (Model.Titles.Any())
+                    {
+                        <div class="titles-controls">
+                            <label>
+                                <span class="sr-only">Search by title or ISBN</span>
+                                <input id="titleSearchInput" class="search-input" type="search" placeholder="Search by title or ISBN" autocomplete="off" />
+                            </label>
+
+                            <div class="view-toggle" role="group" aria-label="View mode">
+                                <button type="button" id="viewCoversBtn" aria-pressed="true">Covers</button>
+                                <button type="button" id="viewListBtn" aria-pressed="false">List</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (!Model.Titles.Any())
+                {
+                    <div class="empty-state">No active titles found in this series.</div>
+                }
+                else
+                {
+                    <!-- Covers View -->
+                    <div id="titlesCoversGrid" class="titles-grid">
+                        @for (var i = 0; i < Model.Titles.Count; i++)
+                        {
+                            var t = Model.Titles[i];
+                            var coverUrl = SafeUrl(t.CoverUrl);
+                            var tintClass = tintClasses[i % tintClasses.Length];
+                            var searchKey = $"{t.TitleName} {t.Subtitle} {t.ISBN}".ToLowerInvariant();
+                            var snippet = FirstText(t.Subtitle, t.OneLineDescription, t.ShortDescription, t.FiftyCharHook);
+                            var formatMeta = string.Join(" · ", new[]
+                            {
+                                t.Packaging,
+                                t.Pages.HasValue && t.Pages > 0 ? $"{t.Pages} pages" : null
+                            }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+                            <article class="title-card" data-search="@searchKey" data-title-id="@t.TitleId" data-tint="@tintClass">
+                                <div class="card-stage @tintClass">
+                                    @if (coverUrl != null)
+                                    {
+                                        <img src="@coverUrl" alt="@t.TitleName" loading="lazy" decoding="async" />
+                                    }
+                                    else
+                                    {
+                                        <div class="cover-placeholder">
+                                            <svg class="icon"><use href="#i-book" /></svg>
+                                            <span>No cover</span>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="card-content">
+                                    <h3 class="card-title">@t.TitleName</h3>
+                                    @if (!string.IsNullOrWhiteSpace(snippet))
+                                    {
+                                        <p class="card-desc">@snippet</p>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(t.ISBN))
+                                    {
+                                        <p class="card-isbn">ISBN @t.ISBN</p>
+                                    }
+
+                                    <div class="card-footer">
+                                        <span class="card-meta">@formatMeta</span>
+                                        <button type="button" class="card-link" data-open-title>View title &rsaquo;</button>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+
+                    <!-- List View -->
+                    <div id="titlesListView" class="titles-table-wrap" hidden>
+                        <table class="titles-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>ISBN</th>
+                                    <th>Format &amp; Pages</th>
+                                    <th>Age</th>
+                                    <th>Prices</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < Model.Titles.Count; i++)
+                                {
+                                    var t = Model.Titles[i];
+                                    var coverUrl = SafeUrl(t.CoverUrl);
+                                    var tintClass = tintClasses[i % tintClasses.Length];
+                                    var searchKey = $"{t.TitleName} {t.Subtitle} {t.ISBN}".ToLowerInvariant();
+                                    var prices = new List<string>();
+                                    if (t.PriceInr > 0) prices.Add($"INR {t.PriceInr:0.00}");
+                                    if (t.PriceUsd > 0) prices.Add($"USD {t.PriceUsd:0.00}");
+                                    if (t.PriceCad > 0) prices.Add($"CAD {t.PriceCad:0.00}");
+                                    if (t.PriceUk > 0) prices.Add($"GBP {t.PriceUk:0.00}");
+
+                                    <tr data-search="@searchKey" data-title-id="@t.TitleId" data-tint="@tintClass">
+                                        <td>
+                                            <div class="list-title-cell">
+                                                @if (coverUrl != null)
+                                                {
+                                                    <img class="list-thumb" src="@coverUrl" alt="" loading="lazy" />
+                                                }
+                                                <div>
+                                                    <strong>@t.TitleName</strong>
+                                                    @if (!string.IsNullOrWhiteSpace(t.Subtitle))
+                                                    {
+                                                        <div style="font-size:12px;color:var(--muted);">@t.Subtitle</div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td style="font-family:var(--mono);white-space:nowrap;">@t.ISBN</td>
+                                        <td style="color:var(--muted);white-space:nowrap;">
+                                            @string.Join(" · ", new[] { t.Packaging, t.Pages > 0 ? $"{t.Pages} pages" : null }.Where(x => !string.IsNullOrWhiteSpace(x)))
+                                        </td>
+                                        <td style="color:var(--muted);white-space:nowrap;">@t.AgeRange</td>
+                                        <td style="font-weight:600;white-space:nowrap;">@string.Join(" / ", prices.Take(2))</td>
+                                        <td style="text-align:right;white-space:nowrap;">
+                                            <button type="button" class="card-link" data-open-title>View title &rsaquo;</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="titleNoResults" class="empty-state" hidden>No matching titles found. Try another title or ISBN.</div>
+                }
+            </section>
+
+            <!-- Bottom Tabs with Clear + / − Toggle -->
+            @if (hasTradeInfo || hasMediaAssets)
+            {
+                <section class="bottom-tabs-section" aria-label="Series trade information and media">
+                    <div class="bottom-tabs-bar">
+                        @if (hasTradeInfo)
+                        {
+                            <button type="button" class="bottom-tab-btn" id="tabTradeBtn" aria-expanded="false" aria-controls="panelTradeInfo">
+                                <span>Trade information</span>
+                                <span class="tab-plus-badge" aria-hidden="true"></span>
+                            </button>
+                        }
+                        @if (hasMediaAssets)
+                        {
+                            <button type="button" class="bottom-tab-btn" id="tabMediaBtn" aria-expanded="false" aria-controls="panelMediaAssets">
+                                <span>Media &amp; assets (@allSeriesMediaImages.Count)</span>
+                                <span class="tab-plus-badge" aria-hidden="true"></span>
+                            </button>
+                        }
+                    </div>
+
+                    @if (hasTradeInfo)
+                    {
+                        <div id="panelTradeInfo" class="drawer-panel" hidden>
+                            @if (seriesSpecs.Any())
+                            {
+                                <dl class="trade-specs-grid">
+                                    @foreach (var spec in seriesSpecs)
+                                    {
+                                        <div>
+                                            <dt>@spec.Label</dt>
+                                            <dd>@spec.Value</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            }
+
+                            @if (contentBlocks.Any())
+                            {
+                                <div class="editorial-blocks-grid">
+                                    @foreach (var block in contentBlocks)
+                                    {
+                                        <div class="editorial-block">
+                                            <h3>@block.Title</h3>
+                                            <p>@block.Body</p>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            @if (hasTaxonomy)
+                            {
+                                <div class="taxonomy-stack">
+                                    @if (Model.SubCategories?.Any() == true)
+                                    {
+                                        <div class="taxonomy-row">
+                                            <span class="taxonomy-label">Sub-categories</span>
+                                            <div class="tag-list">
+                                                @foreach (var sc in Model.SubCategories)
+                                                {
+                                                    <span class="tag">@sc</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (Model.CustomerProfiles?.Any() == true)
+                                    {
+                                        <div class="taxonomy-row">
+                                            <span class="taxonomy-label">Customer profiles</span>
+                                            <div class="tag-list">
+                                                @foreach (var cp in Model.CustomerProfiles)
+                                                {
+                                                    <span class="tag">@cp</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (Model.BisacCodes?.Any() == true)
+                                    {
+                                        <div class="taxonomy-row">
+                                            <span class="taxonomy-label">BISAC codes</span>
+                                            <div class="tag-list">
+                                                @foreach (var b in Model.BisacCodes)
+                                                {
+                                                    <span class="tag" style="font-family:var(--mono);">@b</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    @if (Model.Keywords?.Any() == true)
+                                    {
+                                        <div class="taxonomy-row">
+                                            <span class="taxonomy-label">Keywords</span>
+                                            <div class="tag-list">
+                                                @foreach (var kw in Model.Keywords)
+                                                {
+                                                    <span class="tag">@kw</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    @if (hasMediaAssets)
+                    {
+                        <div id="panelMediaAssets" class="drawer-panel" hidden>
+                            <div class="drawer-header-bar">
+                                <div>
+                                    <h3 class="detail-section-title" style="margin-bottom:2px;">All Series Media &amp; Assets</h3>
+                                    <p style="font-size:12.5px;color:var(--muted);">@allSeriesMediaImages.Count image @(allSeriesMediaImages.Count == 1 ? "asset" : "assets")@(allSeriesVideos.Any() ? $" · {allSeriesVideos.Count} {(allSeriesVideos.Count == 1 ? "video" : "videos")}" : "")</p>
+                                </div>
+                                @if (allSeriesMediaImages.Any())
+                                {
+                                    <button type="button" id="downloadAllMediaZipBtn" class="btn btn-plum btn-sm">
+                                        <svg class="icon"><use href="#i-download" /></svg>
+                                        Download all (ZIP)
+                                    </button>
+                                }
+                            </div>
+
+                            @if (trailerUrl != null)
+                            {
+                                <div>
+                                    <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--plum);margin-bottom:10px;">Series Trailer</h4>
+                                    @if (seriesYtEmbed != null)
+                                    {
+                                        <div class="video-frame">
+                                            <iframe src="@seriesYtEmbed" title="@Model.SeriesName — Series trailer" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                        </div>
+                                    }
+                                    else if (!Model.IsSeriesTrailerYouTube)
+                                    {
+                                        <div class="video-frame">
+                                            <video controls playsinline preload="metadata">
+                                                <source src="@trailerUrl" />
+                                            </video>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-white btn-sm" href="@trailerUrl" target="_blank" rel="noopener noreferrer">Open Series Trailer</a>
+                                    }
+                                </div>
+                            }
+
+                            @if (allSeriesMediaImages.Any())
+                            {
+                                <div class="assets-grid">
+                                    @foreach (var item in allSeriesMediaImages)
+                                    {
+                                        <div class="asset-card">
+                                            <button type="button" class="asset-img-btn" data-lightbox-url="@item.Url" data-lightbox-caption="@item.Label" data-lightbox-filename="@item.FileBase">
+                                                <img src="@item.Url" alt="@item.Label" loading="lazy" decoding="async" />
+                                            </button>
+                                            <div class="asset-card-foot">
+                                                <span class="asset-label">@item.Label</span>
+                                                <button type="button" class="asset-dl-icon" data-download-url="@item.Url" data-download-name="@item.FileBase" title="Download @item.Label" aria-label="Download @item.Label">
+                                                    <svg class="icon"><use href="#i-download" /></svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+        </div>
+
+        <!-- =========================================================
+             PAGE 2: BOOK DETAIL VIEW (Full Page)
+             ========================================================= -->
+        <div id="bookDetailPage" class="detail-view" hidden>
+            <div class="detail-top-header">
+                <button type="button" id="backToSeriesBtn" class="back-link">
+                    &lsaquo; Back to series
+                </button>
+                <h1 id="detailBookTitle" class="detail-title"></h1>
+                <p id="detailBookEyebrow" class="detail-eyebrow"></p>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-media-col">
+                    <div id="detailCoverStage" class="detail-cover-stage tint-lavender">
+                        <button type="button" id="detailZoomBtn" class="detail-cover-btn" aria-label="Enlarge selected image">
+                            <img id="detailMainImg" alt="" />
+                        </button>
+                        <button type="button" id="stageQuickDownloadBtn" class="stage-quick-dl" title="Download this image">
+                            <svg class="icon"><use href="#i-download" /></svg>
+                            <span id="stageQuickDlLabel">Download</span>
+                        </button>
+                    </div>
+                    <div id="detailEmptyImg" class="empty-state" hidden>No cover image available</div>
+
+                    <!-- Clean Category Tabs: Front cover | Sample spreads | Back cover | More assets -->
+                    <div id="detailMediaTabs" class="detail-media-tabs" role="group" aria-label="Book image categories"></div>
+
+                    <!-- Thumbnail switcher when active tab has multiple images (e.g., Sample spreads) -->
+                    <div id="detailSubThumbs" class="detail-sub-thumbs" hidden></div>
+
+                    <div class="detail-media-actions">
+                        <button type="button" id="downloadCurrentImgBtn" class="btn btn-white btn-sm" hidden>
+                            <svg class="icon"><use href="#i-download" /></svg>
+                            <span id="downloadCurrentImgText">Download image</span>
+                        </button>
+                        <button type="button" id="downloadTitleImagesZipBtn" class="btn btn-white btn-sm" hidden>
+                            <svg class="icon"><use href="#i-download" /></svg>
+                            <span id="downloadTitleZipText">Download all images</span>
+                        </button>
+                        <button type="button" id="copyBookLinkBtn" class="btn btn-white btn-sm">
+                            <span id="copyBookLinkText">Copy book link</span>
+                        </button>
+                    </div>
+
+                    <div id="detailVideosBox" class="detail-videos" hidden></div>
+                </div>
+
+                <div id="detailInfoCol" class="detail-info-col"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <span>&copy; @DateTime.Now.Year B. Jain Publishers Pvt. Ltd. &bull; @Model.SeriesName @(!string.IsNullOrWhiteSpace(Model.BcNo) ? $"({Model.BcNo})" : "")</span>
+            <span class="footer-right">@brandName / TRADE CATALOGUE</span>
+        </div>
+    </footer>
+
+    <!-- Trailer Modal -->
+    @if (trailerUrl != null)
+    {
+        <dialog id="trailerModal" class="trailer-modal" aria-label="Series trailer">
+            <div class="trailer-modal-head">
+                <span class="trailer-modal-title">@Model.SeriesName — Series Trailer</span>
+                <button type="button" id="closeTrailerModal" class="modal-close-btn" aria-label="Close trailer">
+                    <svg class="icon"><use href="#i-close" /></svg>
+                </button>
+            </div>
+            <div id="trailerModalBody" class="trailer-modal-body"></div>
+        </dialog>
+    }
+
+    <!-- Full-Screen Lightbox -->
+    <dialog id="lightboxModal" class="lightbox" aria-label="Image preview">
+        <div class="lightbox-actions">
+            <button type="button" id="lightboxDownloadBtn" class="btn btn-white btn-sm">
+                <svg class="icon"><use href="#i-download" /></svg> Download
+            </button>
+            <button type="button" id="closeLightbox" class="modal-close-btn" aria-label="Close image preview" autofocus>
+                <svg class="icon"><use href="#i-close" /></svg>
+            </button>
+        </div>
+        <figure>
+            <img id="lightboxImg" alt="" />
+            <figcaption id="lightboxCaption"></figcaption>
+        </figure>
+    </dialog>
+
+    <script id="series-export-json" type="application/json">@Html.Raw(seriesExportJson)</script>
+    <script id="titles-json" type="application/json">@Html.Raw(titlesJson)</script>
+    <script id="all-media-json" type="application/json">@Html.Raw(allMediaJson)</script>
+    <script>
+        (() => {
+            'use strict';
+            const $ = id => document.getElementById(id);
+            const text = v => String(v ?? '').trim();
+            const present = v => text(v).length > 0;
+            const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            const list = v => Array.isArray(v) ? v : [];
+            const sanitizeFile = name => text(name).replace(/[^a-z0-9._-]+/gi, '-').replace(/(^-|-$)/g, '') || 'asset';
+            const safeUrl = v => {
+                if (!present(v)) return null;
+                try { const u = new URL(v, document.baseURI); return ['http:', 'https:'].includes(u.protocol) ? u.href : null; } catch { return null; }
+            };
+            const withUnit = (val, unit) => {
+                const s = text(val);
+                if (!s) return null;
+                return new RegExp(`\\b${unit}$`, 'i').test(s) ? s : `${s} ${unit}`;
+            };
+
+            const seriesEyebrow = @Html.Raw(JsonSerializer.Serialize(eyebrowText ?? ""));
+            const seriesName = @Html.Raw(JsonSerializer.Serialize(Model.SeriesName ?? "Series"));
+            const trailerUrl = @Html.Raw(JsonSerializer.Serialize(trailerUrl ?? ""));
+            const trailerYtEmbed = @Html.Raw(JsonSerializer.Serialize(seriesYtEmbed ?? ""));
+            const isTrailerYouTube = @(Model.IsSeriesTrailerYouTube ? "true" : "false");
+
+            const seriesData = JSON.parse($('series-export-json').textContent || '{}');
+            const titlesData = JSON.parse($('titles-json').textContent || '[]') || [];
+            const allSeriesMedia = JSON.parse($('all-media-json').textContent || '[]') || [];
+            const titlesById = new Map(titlesData.map(t => [String(t.titleId), t]));
+            const tintById = new Map();
+            document.querySelectorAll('[data-title-id][data-tint]').forEach(el => tintById.set(el.dataset.titleId, el.dataset.tint));
+
+            // Shared Helper: Download Single File (fetches as Blob so cross-origin images download cleanly)
+            async function downloadSingleImage(url, baseName) {
+                const valid = safeUrl(url);
+                if (!valid) return;
+                const cleanBase = sanitizeFile(baseName);
+                try {
+                    const res = await fetch(valid, { mode: 'cors' });
+                    if (!res.ok) throw new Error('Fetch failed');
+                    const blob = await res.blob();
+                    const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+                    const objUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = objUrl;
+                    a.download = `${cleanBase}.${ext}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(objUrl);
+                } catch {
+                    const a = document.createElement('a');
+                    a.href = valid;
+                    a.download = `${cleanBase}.jpg`;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                }
+            }
+
+            // Shared Helper: Fetch Image as PNG ArrayBuffer + Dimensions for ExcelJS Embedding
+            async function fetchImageForExcel(url) {
+                const valid = safeUrl(url);
+                if (!valid) return null;
+                try {
+                    const res = await fetch(valid, { mode: 'cors' });
+                    if (!res.ok) return null;
+                    const blob = await res.blob();
+                    const bmp = await createImageBitmap(blob);
+                    const maxDim = 260;
+                    const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+                    const w = Math.max(1, Math.round(bmp.width * scale));
+                    const h = Math.max(1, Math.round(bmp.height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(bmp, 0, 0, w, h);
+                    bmp.close?.();
+                    const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    if (!pngBlob) return null;
+                    const buffer = await pngBlob.arrayBuffer();
+                    return { buffer, width: w, height: h, extension: 'png' };
+                } catch {
+                    return null;
+                }
+            }
+
+            // Shared Helper: Download Multiple Images as ZIP (JSZip)
+            async function downloadImagesAsZip(items, zipFileName, btnEl, defaultLabel) {
+                if (!items.length || !window.JSZip) return;
+                const origText = btnEl.textContent;
+                btnEl.disabled = true;
+                btnEl.textContent = `Preparing ZIP (0/${items.length})…`;
+                try {
+                    const zip = new JSZip();
+                    let completed = 0;
+                    let added = 0;
+                    const usedNames = new Set();
+
+                    await Promise.all(items.map(async (item, idx) => {
+                        try {
+                            const res = await fetch(item.url, { mode: 'cors' });
+                            if (!res.ok) return;
+                            const blob = await res.blob();
+                            const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+                            let base = sanitizeFile(item.fileBase || item.label || `image-${idx + 1}`);
+                            let fname = `${base}.${ext}`;
+                            let counter = 2;
+                            while (usedNames.has(fname.toLowerCase())) {
+                                fname = `${base}-${counter++}.${ext}`;
+                            }
+                            usedNames.add(fname.toLowerCase());
+                            zip.file(fname, blob);
+                            added++;
+                        } finally {
+                            completed++;
+                            btnEl.textContent = `Preparing ZIP (${completed}/${items.length})…`;
+                        }
+                    }));
+
+                    if (!added) {
+                        alert('Could not fetch images for ZIP (check CORS headers on image host).');
+                        return;
+                    }
+                    const content = await zip.generateAsync({ type: 'blob' });
+                    const objUrl = URL.createObjectURL(content);
+                    const a = document.createElement('a');
+                    a.href = objUrl;
+                    a.download = `${sanitizeFile(zipFileName)}.zip`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(objUrl);
+                } finally {
+                    btnEl.disabled = false;
+                    btnEl.textContent = defaultLabel || origText;
+                }
+            }
+
+            // 1. Watch Trailer Modal
+            const watchTrailerBtn = $('watchTrailerBtn');
+            const trailerModal = $('trailerModal');
+            const trailerModalBody = $('trailerModalBody');
+            const closeTrailerBtn = $('closeTrailerModal');
+
+            function openTrailerModal() {
+                if (!trailerModal || !trailerUrl) return;
+                if (trailerYtEmbed) {
+                    const sep = trailerYtEmbed.includes('?') ? '&' : '?';
+                    trailerModalBody.innerHTML = `<iframe src="${esc(trailerYtEmbed + sep + 'autoplay=1')}" title="Series Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                } else if (!isTrailerYouTube) {
+                    trailerModalBody.innerHTML = `<video controls autoplay playsinline><source src="${esc(trailerUrl)}" />Your browser does not support video playback.</video>`;
+                } else {
+                    window.open(trailerUrl, '_blank', 'noopener,noreferrer');
+                    return;
+                }
+                trailerModal.showModal();
+                document.body.classList.add('modal-open');
+            }
+            function closeTrailerModal() {
+                if (!trailerModal || !trailerModal.open) return;
+                trailerModal.close();
+                trailerModalBody.innerHTML = '';
+                document.body.classList.remove('modal-open');
+            }
+            if (watchTrailerBtn) watchTrailerBtn.addEventListener('click', openTrailerModal);
+            if (closeTrailerBtn) closeTrailerBtn.addEventListener('click', closeTrailerModal);
+            if (trailerModal) {
+                trailerModal.addEventListener('click', e => { if (e.target === trailerModal) closeTrailerModal(); });
+                trailerModal.addEventListener('close', () => {
+                    trailerModalBody.innerHTML = '';
+                    document.body.classList.remove('modal-open');
+                });
+            }
+
+            // 2. Excel Export (ExcelJS) — Embeds Series Overview Image + Product Cover & Asset Images directly in cells
+            const downloadListBtn = $('downloadTitleListBtn');
+            if (downloadListBtn) {
+                downloadListBtn.addEventListener('click', async () => {
+                    if (!window.ExcelJS) {
+                        alert('Excel library is still loading. Please try again in a moment.');
+                        return;
+                    }
+                    const origText = downloadListBtn.textContent;
+                    downloadListBtn.disabled = true;
+                    downloadListBtn.textContent = 'Building XLSX with images…';
+
+                    try {
+                        const wb = new ExcelJS.Workbook();
+                        wb.creator = 'Pegasus Trade Catalogue';
+                        const ws = wb.addWorksheet('Series & Titles');
+
+                        // Helper to place image proportionally inside a cell
+                        function placeImageInCell(imgData, colIndex0, rowIndex0, maxW, maxH) {
+                            if (!imgData) return;
+                            const imgId = wb.addImage({ buffer: imgData.buffer, extension: imgData.extension });
+                            const ratio = Math.min(maxW / imgData.width, maxH / imgData.height);
+                            const w = Math.round(imgData.width * ratio);
+                            const h = Math.round(imgData.height * ratio);
+                            ws.addImage(imgId, {
+                                tl: { col: colIndex0 + 0.08, row: rowIndex0 + 0.08 },
+                                ext: { width: w, height: h }
+                            });
+                        }
+
+                        // A. SERIES SECTION
+                        const titleRow = ws.addRow(['SERIES INFORMATION']);
+                        titleRow.font = { bold: true, size: 13, color: { argb: 'FF533D78' } };
+
+                        // Embed Titles-in-Series Image in cell if available
+                        if (present(seriesData.seriesImageUrl)) {
+                            const imgRow = ws.addRow(['Series Image (Titles in Series)', '']);
+                            imgRow.getCell(1).font = { bold: true };
+                            imgRow.height = 135;
+                            const seriesImg = await fetchImageForExcel(seriesData.seriesImageUrl);
+                            placeImageInCell(seriesImg, 1, imgRow.number - 1, 240, 165);
+                        }
+
+                        // Embed Series Assets in cells if available
+                        const sAssets = list(seriesData.seriesAssetUrls).filter(a => present(a?.url));
+                        if (sAssets.length) {
+                            const aRow = ws.addRow(['Series Assets']);
+                            aRow.getCell(1).font = { bold: true };
+                            aRow.height = 110;
+                            const fetched = await Promise.all(sAssets.map(a => fetchImageForExcel(a.url)));
+                            fetched.forEach((imgData, idx) => placeImageInCell(imgData, 1 + idx, aRow.number - 1, 130, 130));
+                        }
+
+                        const seriesFields = [
+                            ['Brand', seriesData.brand],
+                            ['Series Name', seriesData.seriesName],
+                            ['Series ID (BC No)', seriesData.seriesId],
+                            ['Category', seriesData.category],
+                            ['Segment', seriesData.segment],
+                            ['Age Group', seriesData.ageGroup],
+                            ['Audience', seriesData.audience],
+                            ['Format', seriesData.format],
+                            ['Packaging / Binding', seriesData.packaging],
+                            ['Language', seriesData.language],
+                            ['Number of Titles', seriesData.numberOfTitles],
+                            ['Authors', seriesData.authors],
+                            ['Distribution Rights', seriesData.distributionRights],
+                            ['Country of Origin', seriesData.countryOfOrigin],
+                            ['Edition', seriesData.edition],
+                            ['US Pub Date', seriesData.usPubDate],
+                            ['ROW Release Date', seriesData.rowReleaseDate],
+                            ['50-Char Hook', seriesData.fiftyCharHook],
+                            ['One-Line Description', seriesData.oneLineDescription],
+                            ['About the Series', seriesData.aboutSeries],
+                            ['Concept Brief', seriesData.conceptBrief],
+                            ['Sales Highlight', seriesData.salesHighlight],
+                            ['Why Would It Sell?', seriesData.whyWouldItSell],
+                            ['Why Children Like It (Skills & Benefits)', seriesData.whyChildrenLikeIt],
+                            ['Why Parents Like It', seriesData.whyParentsLikeIt],
+                            ['Editorial Specials & Features', seriesData.editorialSpecials],
+                            ['Production Specials & Novelty Info', seriesData.noveltyInfo],
+                            ['Safety & Usage Instructions', seriesData.safetyAndUsageInstructions],
+                            ['Awards & Milestones', seriesData.awardsAndMilestones],
+                            ['Sub-Categories', seriesData.subCategories],
+                            ['Customer Profiles', seriesData.customerProfiles],
+                            ['BISAC Codes', seriesData.bisacCodes],
+                            ['Keywords', seriesData.keywords]
+                        ];
+                        seriesFields.forEach(([label, val]) => {
+                            if (present(val)) {
+                                const r = ws.addRow([label, val]);
+                                r.getCell(1).font = { bold: true };
+                                r.getCell(2).alignment = { wrapText: true, vertical: 'top' };
+                            }
+                        });
+
+                        ws.addRow([]);
+                        const prodTitleRow = ws.addRow(['PRODUCTS / TITLES IN THIS SERIES']);
+                        prodTitleRow.font = { bold: true, size: 13, color: { argb: 'FF533D78' } };
+
+                        // Determine max additional asset columns across titles (cap at 6 to keep workbook lightweight)
+                        const maxAssetCols = Math.min(6, Math.max(0, ...titlesData.map(t => list(t.assets).filter(a => safeUrl(a?.url)).length)));
+                        const assetHeaders = Array.from({ length: maxAssetCols }, (_, i) => `Asset ${i + 1}`);
+
+                        const productHeaders = [
+                            'Front Cover', 'Title Name', 'Subtitle', 'ISBN', 'Featured', 'Format / Packaging', 'Language',
+                            'Pages', 'Age Group', 'Trim Size (mm)', 'Trim Size (in)', 'Weight (kg)', 'Carton Qty',
+                            'Edition', 'Publication Date', 'US Pub Date', 'Country of Origin', 'GST / HSN',
+                            'Inclusions', 'Authors', 'Price INR', 'Price USD', 'Price CAD', 'Price GBP',
+                            '50-Char Hook', 'One-Line Description', 'Short Description', 'Long Description',
+                            'Why Children Like It', 'Safety & Usage Instructions', 'Keywords',
+                            ...assetHeaders
+                        ];
+                        const headerRow = ws.addRow(productHeaders);
+                        headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+                        headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF533D78' } };
+                        headerRow.height = 24;
+                        headerRow.alignment = { vertical: 'middle' };
+
+                        const assetStartColIdx = productHeaders.length - maxAssetCols; // 0-based
+
+                        // Add each product row and embed Front Cover + Asset images directly into cells
+                        for (const t of titlesData) {
+                            const row = ws.addRow([
+                                '', // Front Cover image embedded in Col 1
+                                t.titleName ?? '',
+                                t.subtitle ?? '',
+                                t.isbn ?? '',
+                                t.isFeatureTitle ? 'Yes' : 'No',
+                                t.packaging ?? '',
+                                t.language ?? '',
+                                t.pages ?? '',
+                                t.ageRange ?? '',
+                                t.sizeMm ?? '',
+                                t.sizeInch ?? '',
+                                t.weight ?? '',
+                                t.cartonQty ?? '',
+                                t.edition ?? '',
+                                t.publishingDate ?? '',
+                                t.usPubDate ?? '',
+                                t.countryOfOrigin ?? '',
+                                t.gstHsn ?? '',
+                                t.inclusions ?? '',
+                                list(t.authors).join(', '),
+                                t.priceInr ?? '',
+                                t.priceUsd ?? '',
+                                t.priceCad ?? '',
+                                t.priceUk ?? '',
+                                t.fiftyCharHook ?? '',
+                                t.oneLineDescription ?? '',
+                                t.shortDescription ?? '',
+                                t.longDescription ?? '',
+                                t.whyChildrenLikeIt ?? '',
+                                t.safetyAndUsageInstructions ?? '',
+                                list(t.keywords).join(', '),
+                                ...Array(maxAssetCols).fill('')
+                            ]);
+                            row.height = 92;
+                            row.alignment = { vertical: 'middle', wrapText: true };
+
+                            const coverImg = await fetchImageForExcel(t.coverUrl);
+                            placeImageInCell(coverImg, 0, row.number - 1, 95, 112);
+
+                            const validAssets = list(t.assets).filter(a => safeUrl(a?.url)).slice(0, maxAssetCols);
+                            if (validAssets.length) {
+                                const fetchedAssets = await Promise.all(validAssets.map(a => fetchImageForExcel(a.url)));
+                                fetchedAssets.forEach((aImg, aIdx) => {
+                                    placeImageInCell(aImg, assetStartColIdx + aIdx, row.number - 1, 105, 112);
+                                });
+                            }
+                        }
+
+                        // Column widths
+                        const baseWidths = [
+                            18, 30, 30, 18, 10, 18, 14, 10, 14, 16, 16, 12, 12, 10, 16, 16, 16, 14,
+                            20, 22, 12, 12, 12, 12, 28, 36, 40, 48, 36, 32, 32
+                        ];
+                        for (let i = 0; i < maxAssetCols; i++) baseWidths.push(18);
+                        ws.columns = baseWidths.map(w => ({ width: w }));
+
+                        const buffer = await wb.xlsx.writeBuffer();
+                        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                        const objUrl = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = objUrl;
+                        a.download = `${sanitizeFile(seriesName)}-Catalogue.xlsx`;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        URL.revokeObjectURL(objUrl);
+                    } finally {
+                        downloadListBtn.disabled = false;
+                        downloadListBtn.textContent = origText;
+                    }
+                });
+            }
+
+            // 3. Download All Series Media as ZIP
+            const downloadAllMediaZipBtn = $('downloadAllMediaZipBtn');
+            if (downloadAllMediaZipBtn) {
+                downloadAllMediaZipBtn.addEventListener('click', () => {
+                    downloadImagesAsZip(allSeriesMedia, `${seriesName}-All-Assets`, downloadAllMediaZipBtn, 'Download all (ZIP)');
+                });
+            }
+
+            // 4. Bottom Tabs (Trade information + | Media & assets +)
+            const tabTradeBtn = $('tabTradeBtn');
+            const tabMediaBtn = $('tabMediaBtn');
+            const panelTrade = $('panelTradeInfo');
+            const panelMedia = $('panelMediaAssets');
+
+            function toggleBottomTab(which) {
+                const pairs = [
+                    { key: 'trade', btn: tabTradeBtn, panel: panelTrade },
+                    { key: 'media', btn: tabMediaBtn, panel: panelMedia }
+                ];
+                pairs.forEach(p => {
+                    if (!p.btn || !p.panel) return;
+                    const isTarget = p.key === which;
+                    const wasOpen = p.btn.getAttribute('aria-expanded') === 'true';
+                    const nextOpen = isTarget ? !wasOpen : false;
+                    p.btn.setAttribute('aria-expanded', String(nextOpen));
+                    p.panel.hidden = !nextOpen;
+                });
+            }
+            if (tabTradeBtn) tabTradeBtn.addEventListener('click', () => toggleBottomTab('trade'));
+            if (tabMediaBtn) tabMediaBtn.addEventListener('click', () => toggleBottomTab('media'));
+
+            // 5. Covers / List View Toggle & Live Search
+            const searchInput = $('titleSearchInput');
+            const coversGrid = $('titlesCoversGrid');
+            const listView = $('titlesListView');
+            const viewCoversBtn = $('viewCoversBtn');
+            const viewListBtn = $('viewListBtn');
+            const noResults = $('titleNoResults');
+            const cards = coversGrid ? [...coversGrid.querySelectorAll('.title-card')] : [];
+            const tableRows = listView ? [...listView.querySelectorAll('tbody tr')] : [];
+            let currentView = 'covers';
+
+            function applyViewAndFilter() {
+                const q = text(searchInput?.value).toLowerCase();
+                let visibleCount = 0;
+                cards.forEach(c => {
+                    const match = text(c.dataset.search).includes(q);
+                    c.hidden = !match;
+                    if (match) visibleCount++;
+                });
+                tableRows.forEach(r => { r.hidden = !text(r.dataset.search).includes(q); });
+                if (noResults) noResults.hidden = visibleCount !== 0;
+                if (coversGrid) coversGrid.hidden = visibleCount === 0 || currentView !== 'covers';
+                if (listView) listView.hidden = visibleCount === 0 || currentView !== 'list';
+            }
+
+            if (viewCoversBtn && viewListBtn) {
+                viewCoversBtn.addEventListener('click', () => {
+                    currentView = 'covers';
+                    viewCoversBtn.setAttribute('aria-pressed', 'true');
+                    viewListBtn.setAttribute('aria-pressed', 'false');
+                    applyViewAndFilter();
+                });
+                viewListBtn.addEventListener('click', () => {
+                    currentView = 'list';
+                    viewCoversBtn.setAttribute('aria-pressed', 'false');
+                    viewListBtn.setAttribute('aria-pressed', 'true');
+                    applyViewAndFilter();
+                });
+            }
+            if (searchInput) searchInput.addEventListener('input', applyViewAndFilter);
+
+            // 6. Full-Page Navigation: Series Overview <-> Book Detail
+            const seriesPage = $('seriesOverviewPage');
+            const detailPage = $('bookDetailPage');
+            const pageIndicator = $('pageIndicator');
+            let activeTitle = null, activeTitleAllImages = [], activeGroups = [], activeGroupIdx = 0, activeItemIdx = 0, savedScrollY = 0;
+
+            function getCurrentDetailImage() {
+                return activeGroups[activeGroupIdx]?.items?.[activeItemIdx] || null;
+            }
+
+            function renderCurrentDetailImage() {
+                const img = getCurrentDetailImage();
+                if (!img) return;
+                $('detailMainImg').src = img.url;
+                $('detailMainImg').alt = img.label;
+                $('downloadCurrentImgText').textContent = `Download ${img.label}`;
+                $('stageQuickDlLabel').textContent = `Download ${img.label}`;
+                $('downloadCurrentImgBtn').hidden = false;
+
+                [...$('detailSubThumbs').children].forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === activeItemIdx)));
+            }
+
+            function selectDetailGroup(groupIdx) {
+                if (!activeGroups.length) return;
+                activeGroupIdx = Math.max(0, Math.min(groupIdx, activeGroups.length - 1));
+                activeItemIdx = 0;
+                const group = activeGroups[activeGroupIdx];
+
+                [...$('detailMediaTabs').children].forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === activeGroupIdx)));
+
+                const thumbsEl = $('detailSubThumbs');
+                thumbsEl.replaceChildren();
+                if (group.items.length > 1) {
+                    group.items.forEach((item, idx) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = 'sub-thumb-btn';
+                        b.setAttribute('aria-pressed', String(idx === 0));
+                        b.innerHTML = `<img src="${esc(item.url)}" alt="${esc(item.label)}" loading="lazy" /><span>${esc(item.label)}</span>`;
+                        b.addEventListener('click', () => {
+                            activeItemIdx = idx;
+                            renderCurrentDetailImage();
+                        });
+                        thumbsEl.appendChild(b);
+                    });
+                    thumbsEl.hidden = false;
+                } else {
+                    thumbsEl.hidden = true;
+                }
+
+                renderCurrentDetailImage();
+            }
+
+            function buildTitleMediaGroups(t) {
+                const seen = new Set();
+                const all = [];
+                const prefix = present(t.isbn) ? text(t.isbn) : text(t.titleName);
+                const pushUnique = (rawUrl, label) => {
+                    const url = safeUrl(rawUrl);
+                    if (!url || seen.has(url)) return null;
+                    seen.add(url);
+                    const item = { url, label: text(label) || 'Image', fileBase: `${prefix}-${label || 'Image'}` };
+                    all.push(item);
+                    return item;
+                };
+
+                const frontItems = [];
+                const spreadItems = [];
+                const backItems = [];
+                const moreItems = [];
+
+                const front = pushUnique(t.coverUrl, 'Front cover');
+                if (front) frontItems.push(front);
+
+                list(t.assets).forEach((a, idx) => {
+                    if (!a) return;
+                    const lbl = text(a.label) || `Asset ${idx + 1}`;
+                    const item = pushUnique(a.url, lbl);
+                    if (!item) return;
+                    const low = lbl.toLowerCase();
+                    if (/(interior|inside|spread|sample|inner|page)/.test(low)) {
+                        spreadItems.push(item);
+                    } else if (/back/.test(low)) {
+                        backItems.push(item);
+                    } else if (/front/.test(low) && !/(3d|flat|clean)/.test(low)) {
+                        frontItems.push(item);
+                    } else {
+                        moreItems.push(item);
+                    }
+                });
+
+                const groups = [];
+                if (frontItems.length) groups.push({ key: 'front', title: 'Front cover', items: frontItems });
+                if (spreadItems.length) groups.push({ key: 'spreads', title: 'Sample spreads', items: spreadItems });
+                if (backItems.length) groups.push({ key: 'back', title: 'Back cover', items: backItems });
+                if (moreItems.length) groups.push({ key: 'more', title: `More assets (${moreItems.length})`, items: moreItems });
+
+                return { all, groups };
+            }
+
+            function showBookDetail(titleId, pushHistory = true) {
+                const t = titlesById.get(String(titleId));
+                if (!t) return;
+                if (!seriesPage.hidden) savedScrollY = window.scrollY;
+                activeTitle = t;
+
+                $('detailBookTitle').textContent = text(t.titleName) || 'Book detail';
+                $('detailBookEyebrow').textContent = seriesEyebrow;
+                $('detailBookEyebrow').hidden = !present(seriesEyebrow);
+
+                const stage = $('detailCoverStage');
+                stage.className = `detail-cover-stage ${tintById.get(String(titleId)) || 'tint-lavender'}`;
+
+                const { all, groups } = buildTitleMediaGroups(t);
+                activeTitleAllImages = all;
+                activeGroups = groups;
+
+                const tabsEl = $('detailMediaTabs');
+                tabsEl.replaceChildren();
+                stage.hidden = !groups.length;
+                $('detailEmptyImg').hidden = !!groups.length;
+                $('downloadCurrentImgBtn').hidden = !groups.length;
+                $('downloadTitleImagesZipBtn').hidden = all.length < 2;
+                $('downloadTitleZipText').textContent = `Download all images (${all.length})`;
+
+                groups.forEach((g, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'detail-media-tab';
+                    btn.textContent = g.title;
+                    btn.addEventListener('click', () => selectDetailGroup(idx));
+                    tabsEl.appendChild(btn);
+                });
+                tabsEl.hidden = !groups.length;
+                if (groups.length) selectDetailGroup(0);
+
+                // Title Videos
+                const videosBox = $('detailVideosBox');
+                const videos = list(t.videos).map(v => ({ url: safeUrl(v?.url), label: text(v?.assetType) || 'Title video' })).filter(v => v.url);
+                videosBox.hidden = !videos.length;
+                videosBox.innerHTML = videos.length
+                    ? `<h4>Title Videos</h4>${videos.map(v => `<a class="video-pill-link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(v.label)}</span><svg class="icon"><use href="#i-external"/></svg></a>`).join('')}`
+                    : '';
+
+                // Right Column Metadata & Specs (with unit de-duplication)
+                const formatLang = [t.packaging, t.language].filter(present).join(' · ');
+                const leadText = [t.oneLineDescription, t.fiftyCharHook, t.subtitle].find(present);
+
+                const keyMetrics = [
+                    ['Page count', t.pages > 0 ? `${t.pages} pages` : null],
+                    ['Trim size', withUnit(t.sizeMm, 'mm')],
+                    ['Carton quantity', t.cartonQty > 0 ? `${t.cartonQty} copies` : null]
+                ].filter(m => present(m[1]));
+
+                const specRows = [
+                    ['Trim size (inches)', withUnit(t.sizeInch, 'in')],
+                    ['Weight per copy', withUnit(t.weight, 'kg')],
+                    ['Edition', t.edition],
+                    ['Publication date', t.publishingDate],
+                    ['US publication date', t.usPubDate],
+                    ['Age group', t.ageRange],
+                    ['Country of origin', t.countryOfOrigin],
+                    ['HSN code', t.gstHsn],
+                    ['Authors', list(t.authors).filter(present).join(', ')],
+                    ['Inclusions', t.inclusions]
+                ].filter(s => present(s[1]));
+
+                const marketPrices = [
+                    t.priceInr > 0 ? `INR ${Number(t.priceInr).toFixed(2)}` : null,
+                    t.priceUsd > 0 ? `USD ${Number(t.priceUsd).toFixed(2)}` : null,
+                    t.priceCad > 0 ? `CAD ${Number(t.priceCad).toFixed(2)}` : null,
+                    t.priceUk > 0 ? `GBP ${Number(t.priceUk).toFixed(2)}` : null
+                ].filter(Boolean);
+
+                const descItems = [
+                    ['Short description', t.shortDescription],
+                    ['Long description', t.longDescription],
+                    ['Skills & benefits', t.whyChildrenLikeIt],
+                    ['Safety & usage instructions', t.safetyAndUsageInstructions]
+                ].filter(d => present(d[1]));
+                const keywords = list(t.keywords).filter(present);
+
+                let html = `
+                            <div class="detail-meta-row">
+                                <span class="detail-isbn">${present(t.isbn) ? `ISBN ${esc(t.isbn)}` : ''}</span>
+                                <span class="detail-format-lang">${esc(formatLang)}</span>
+                            </div>
+                        `;
+                if (present(leadText)) {
+                    html += `<p class="detail-lead">${esc(leadText)}</p>`;
+                }
+                if (keyMetrics.length) {
+                    html += `<dl class="metrics-card">${keyMetrics.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+                }
+                if (specRows.length) {
+                    html += `
+                                <div>
+                                    <h2 class="detail-section-title">Specifications</h2>
+                                    <dl class="spec-table">${specRows.map(([k, v]) => `<div class="spec-row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+                                </div>
+                            `;
+                }
+                if (marketPrices.length) {
+                    html += `
+                                <div>
+                                    <h2 class="detail-section-title">Prices by market</h2>
+                                    <div class="prices-line">${marketPrices.map(p => `<span>${esc(p)}</span>`).join('<span class="prices-sep">/</span>')}</div>
+                                </div>
+                            `;
+                }
+                if (descItems.length || keywords.length) {
+                    html += `
+                                <details class="detail-accordion">
+                                    <summary>
+                                        <span>Product descriptions &amp; keywords</span>
+                                        <span class="accordion-plus" aria-hidden="true"></span>
+                                    </summary>
+                                    <div class="detail-accordion-body">
+                                        ${descItems.map(([k, v]) => `<div class="desc-block"><h4>${esc(k)}</h4><p>${esc(v)}</p></div>`).join('')}
+                                        ${keywords.length ? `<div class="desc-block"><h4>Keywords</h4><div class="tag-list">${keywords.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div></div>` : ''}
+                                    </div>
+                                </details>
+                            `;
+                }
+
+                $('detailInfoCol').innerHTML = html;
+                $('copyBookLinkText').textContent = 'Copy book link';
+
+                seriesPage.hidden = true;
+                detailPage.hidden = false;
+                pageIndicator.textContent = '02 / Book detail';
+                window.scrollTo({ top: 0, behavior: 'instant' });
+
+                if (pushHistory && window.location.hash !== `#title-${titleId}`) {
+                    history.pushState({ titleId: String(titleId) }, '', `#title-${titleId}`);
+                }
+            }
+
+            function showSeriesOverview(pushHistory = true) {
+                detailPage.hidden = true;
+                seriesPage.hidden = false;
+                pageIndicator.textContent = '01 / Series overview';
+                activeTitle = null;
+                if (pushHistory && window.location.hash.startsWith('#title-')) {
+                    history.pushState({}, '', window.location.pathname + window.location.search);
+                }
+                window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            }
+
+            $('backToSeriesBtn').addEventListener('click', () => showSeriesOverview(true));
+            $('brandHomeBtn').addEventListener('click', () => {
+                if (!detailPage.hidden) showSeriesOverview(true);
+                else window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            window.addEventListener('popstate', () => {
+                if (window.location.hash.startsWith('#title-')) {
+                    const id = window.location.hash.replace('#title-', '');
+                    if (titlesById.has(id)) { showBookDetail(id, false); return; }
+                }
+                showSeriesOverview(false);
+            });
+
+            // Product Page Download Buttons (Current Image + Title-Only ZIP)
+            const handleDownloadCurrent = () => {
+                const img = getCurrentDetailImage();
+                if (img) downloadSingleImage(img.url, img.fileBase);
+            };
+            $('downloadCurrentImgBtn').addEventListener('click', handleDownloadCurrent);
+            $('stageQuickDownloadBtn').addEventListener('click', handleDownloadCurrent);
+
+            $('downloadTitleImagesZipBtn').addEventListener('click', () => {
+                if (!activeTitle || !activeTitleAllImages.length) return;
+                const zipName = `${activeTitle.isbn || activeTitle.titleName || 'Title'}-Images`;
+                downloadImagesAsZip(
+                    activeTitleAllImages,
+                    zipName,
+                    $('downloadTitleImagesZipBtn'),
+                    `Download all images (${activeTitleAllImages.length})`
+                );
+            });
+
+            // Copy Book Link
+            $('copyBookLinkBtn').addEventListener('click', async () => {
+                if (!activeTitle) return;
+                const url = `${window.location.origin}${window.location.pathname}${window.location.search}#title-${activeTitle.titleId}`;
+                try {
+                    await navigator.clipboard.writeText(url);
+                    $('copyBookLinkText').textContent = 'Link copied';
+                    setTimeout(() => { $('copyBookLinkText').textContent = 'Copy book link'; }, 2000);
+                } catch {
+                    window.prompt('Copy book link:', url);
+                }
+            });
+
+            // Lightbox with Direct Download of the Enlarged Image
+            const lightbox = $('lightboxModal');
+            let lightboxCurrent = { url: '', name: '' };
+            function openLightbox(url, caption, fileBase) {
+                const valid = safeUrl(url);
+                if (!valid || lightbox.open) return;
+                lightboxCurrent = { url: valid, name: fileBase || caption || 'image' };
+                $('lightboxImg').src = valid;
+                $('lightboxImg').alt = text(caption) || 'Image preview';
+                $('lightboxCaption').textContent = text(caption);
+                lightbox.showModal();
+                document.body.classList.add('modal-open');
+            }
+            function closeLightbox() {
+                if (lightbox.open) { lightbox.close(); document.body.classList.remove('modal-open'); }
+            }
+            $('closeLightbox').addEventListener('click', closeLightbox);
+            $('lightboxDownloadBtn').addEventListener('click', () => {
+                if (lightboxCurrent.url) downloadSingleImage(lightboxCurrent.url, lightboxCurrent.name);
+            });
+            lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+            $('detailZoomBtn').addEventListener('click', () => {
+                const img = getCurrentDetailImage();
+                if (img) openLightbox(img.url, img.label, img.fileBase);
+            });
+
+            // Delegated Clicks
+            document.addEventListener('click', e => {
+                const dlBtn = e.target.closest('[data-download-url]');
+                if (dlBtn) { downloadSingleImage(dlBtn.dataset.downloadUrl, dlBtn.dataset.downloadName); return; }
+
+                const heroCover = e.target.closest('[data-open-hero-title]');
+                if (heroCover) { showBookDetail(heroCover.dataset.openHeroTitle, true); return; }
+
+                const lb = e.target.closest('[data-lightbox-url]');
+                if (lb) { openLightbox(lb.dataset.lightboxUrl, lb.dataset.lightboxCaption, lb.dataset.lightboxFilename); return; }
+
+                const item = e.target.closest('[data-title-id]');
+                if (item && (e.target.closest('[data-open-title]') || !window.getSelection()?.toString())) {
+                    showBookDetail(item.dataset.titleId, true);
+                }
+            });
+
+            if (window.location.hash.startsWith('#title-')) {
+                const id = window.location.hash.replace('#title-', '');
+                if (titlesById.has(id)) showBookDetail(id, false);
+            }
+        })();
+
+        // Debug: log every failed image URL and its HTTP status in browser console
+document.addEventListener('error', async (e) => {
+    if (e.target && e.target.tagName === 'IMG') {
+        const src = e.target.getAttribute('src');
+        console.error('[IMG LOAD FAILED]', src);
+        try {
+            const res = await fetch(src);
+            const ct = res.headers.get('content-type');
+            const preview = ct && ct.includes('text') ? (await res.text()).slice(0, 200) : '';
+            console.error(`[IMG FETCH RESULT] Status: ${res.status} | Content-Type: ${ct} | URL: ${res.url}`, preview);
+        } catch (err) {
+            console.error('[IMG FETCH BLOCKED/NETWORK ERROR]', src, err.message);
+        }
+    }
+}, true);
+    </script>
+</body>
+</html>

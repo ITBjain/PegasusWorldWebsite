@@ -1,0 +1,608 @@
+﻿@page "/Contact Us"
+@model PegasusPlusWorld.Pages.Contact_usModel
+@{
+    ViewData["Title"] = "Contact Us";
+}
+
+<style>
+    .pegasus-contact-page {
+        background-color: #f6f8fb;
+        color: #1e293b;
+        padding-bottom: 90px;
+        overflow-x: hidden;
+    }
+
+    /* --- Top Hero Banner --- */
+    .contact-hero {
+        background: linear-gradient(135deg, #132a46 0%, #1d3f66 60%, #274c77 100%);
+        color: #ffffff;
+        padding: 72px 20px 120px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .contact-hero::before,
+    .contact-hero::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .contact-hero::before {
+        width: 340px;
+        height: 340px;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+        top: -110px;
+        left: -80px;
+    }
+
+    .contact-hero::after {
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(circle, rgba(200, 30, 50, 0.24) 0%, transparent 70%);
+        bottom: -140px;
+        right: -90px;
+    }
+
+    .contact-hero-inner {
+        max-width: 700px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+    }
+
+    .contact-pill {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fde68a;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 6px 16px;
+        border-radius: 999px;
+        margin-bottom: 16px;
+    }
+
+    .contact-hero h1 {
+        font-size: clamp(2.1rem, 4vw, 3rem);
+        font-weight: 800;
+        margin: 0 0 12px;
+        letter-spacing: -0.02em;
+    }
+
+    .contact-hero p {
+        font-size: 1.08rem;
+        color: #dbeafe;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* --- Main Container --- */
+    .contact-container {
+        max-width: 1180px;
+        margin: -72px auto 0;
+        padding: 0 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* --- 3 Floating Info Cards --- */
+    .info-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin-bottom: 36px;
+    }
+
+    .info-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 26px 24px;
+        box-shadow: 0 14px 36px rgba(19, 42, 70, 0.08);
+        border: 1px solid #e8eef5;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 44px rgba(19, 42, 70, 0.12);
+        border-color: #f3c6cc;
+    }
+
+    .info-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #fef2f2;
+        color: #c81e32;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .info-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .info-card h3 {
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        margin: 0 0 6px;
+    }
+
+    .info-card p,
+    .info-card a {
+        font-size: 0.98rem;
+        line-height: 1.55;
+        color: #1e293b;
+        margin: 0;
+        text-decoration: none;
+        font-weight: 500;
+        word-break: break-word;
+    }
+
+    .info-card a:hover {
+        color: #c81e32;
+    }
+
+    .info-sub {
+        display: block;
+        font-size: 0.85rem;
+        color: #64748b;
+        font-weight: 400;
+        margin-top: 4px;
+    }
+
+    /* --- Main Form + Map Split --- */
+    .contact-main-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.95fr;
+        gap: 28px;
+        align-items: stretch;
+    }
+
+    /* --- Form Card --- */
+    .contact-form-card {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 40px 38px;
+        box-shadow: 0 14px 36px rgba(19, 42, 70, 0.06);
+        border: 1px solid #e8eef5;
+    }
+
+    .form-card-header {
+        margin-bottom: 28px;
+    }
+
+    .form-card-header h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #132a46;
+        margin: 0 0 6px;
+    }
+
+    .form-card-header p {
+        font-size: 0.98rem;
+        color: #64748b;
+        margin: 0;
+    }
+
+    .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 7px;
+    }
+
+    .form-group label .req {
+        color: #c81e32;
+    }
+
+    .contact-input,
+    .contact-select,
+    .contact-textarea {
+        width: 100%;
+        padding: 13px 15px;
+        font-size: 0.96rem;
+        color: #1e293b;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        outline: none;
+        transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .contact-input:focus,
+    .contact-select:focus,
+    .contact-textarea:focus {
+        background: #ffffff;
+        border-color: #c81e32;
+        box-shadow: 0 0 0 4px rgba(200, 30, 50, 0.10);
+    }
+
+    .contact-textarea {
+        min-height: 125px;
+        resize: vertical;
+    }
+
+    .btn-send-message {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: linear-gradient(135deg, #c81e32 0%, #a61628 100%);
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 700;
+        padding: 14px 32px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(200, 30, 50, 0.24);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-send-message:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(200, 30, 50, 0.32);
+    }
+
+    .btn-send-message:active {
+        transform: translateY(0);
+    }
+
+    .form-status-msg {
+        display: none;
+        margin-top: 16px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        font-size: 0.92rem;
+        font-weight: 500;
+    }
+
+    /* --- Map Card --- */
+    .contact-map-card {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 14px;
+        box-shadow: 0 14px 36px rgba(19, 42, 70, 0.06);
+        border: 1px solid #e8eef5;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .map-frame-wrap {
+        flex: 1;
+        min-height: 390px;
+        border-radius: 18px;
+        overflow: hidden;
+        position: relative;
+        background: #e2e8f0;
+    }
+
+    .map-frame-wrap iframe {
+        width: 100%;
+        height: 100%;
+        min-height: 390px;
+        border: 0;
+        display: block;
+    }
+
+    .map-footer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        background: #fff9f2;
+        border: 1px solid #f5e6d3;
+        border-radius: 14px;
+    }
+
+    .map-hours strong {
+        display: block;
+        font-size: 0.9rem;
+        color: #132a46;
+    }
+
+    .map-hours span {
+        font-size: 0.82rem;
+        color: #64748b;
+    }
+
+    .btn-open-maps {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 14px;
+        border-radius: 10px;
+        background: #132a46;
+        color: #ffffff;
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.25s ease;
+    }
+
+    .btn-open-maps:hover {
+        background: #c81e32;
+        color: #ffffff;
+    }
+
+    /* --- Reveal Animation --- */
+    .contact-reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .contact-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* --- Responsive --- */
+    @@media (max-width: 992px) {
+        .info-cards-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .contact-main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .map-frame-wrap,
+        .map-frame-wrap iframe {
+            min-height: 320px;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .contact-hero {
+            padding: 52px 16px 104px;
+        }
+
+        .contact-form-card {
+            padding: 28px 20px;
+        }
+
+        .form-row-2 {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .map-footer-bar {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .btn-send-message {
+            width: 100%;
+        }
+    }
+</style>
+
+<section class="pegasus-contact-page">
+
+    <!-- Top Hero Banner -->
+    <div class="contact-hero">
+        <div class="contact-hero-inner contact-reveal">
+            <span class="contact-pill">Contact Us</span>
+            <h1>Let's Start a Conversation</h1>
+            <p>We'd love to hear from you and our team will get back to you!</p>
+        </div>
+    </div>
+
+    <div class="contact-container">
+
+        <!-- 3 Floating Contact Info Cards -->
+        <div class="info-cards-grid">
+
+            <!-- Address Card -->
+            <div class="info-card contact-reveal">
+                <div class="info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h3>Visit Us</h3>
+                    <p><strong>B JAIN PEGASUS LLP</strong></p>
+                    <span class="info-sub">A Unit of B Jain Publisher Pvt. Ltd., D-157, Sector 63, Noida, Uttar Pradesh - 201301</span>
+                </div>
+            </div>
+
+            <!-- Phone Card -->
+            <div class="info-card contact-reveal">
+                <div class="info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3>Call Us</h3>
+                    <a href="tel:+919667769595">+91 9667769595</a>
+                    <span class="info-sub">Mon – Sat, 9:30 AM – 6:30 PM</span>
+                </div>
+            </div>
+
+            <!-- Email Card -->
+            <div class="info-card contact-reveal">
+                <div class="info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                </div>
+                <div>
+                    <h3>Email Us</h3>
+                    <a href="mailto:onlinesale@pegasusforkids.com">onlinesale@pegasusforkids.com</a>
+                    <span class="info-sub">We reply within 1 business day</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Form + Map Split -->
+        <div class="contact-main-grid">
+
+            <!-- Left: Message Form -->
+            <div class="contact-form-card contact-reveal">
+                <div class="form-card-header">
+                    <h2>Send Us a Message</h2>
+                    <p>Fill out the details below and our team will reach out shortly.</p>
+                </div>
+
+                <form id="pegasusContactForm" method="post" asp-action="ContactUs">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="ContactName">Name <span class="req">*</span></label>
+                            <input type="text" id="ContactName" name="Name" class="contact-input" placeholder="Your full name" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ContactEmail">Email <span class="req">*</span></label>
+                            <input type="email" id="ContactEmail" name="Email" class="contact-input" placeholder="you@example.com" required />
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="ContactPhone">Phone Number</label>
+                            <input type="tel" id="ContactPhone" name="PhoneNumber" class="contact-input" placeholder="+91 98765 43210" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ContactSubject">Inquiry Type</label>
+                            <select id="ContactSubject" name="InquiryType" class="contact-select">
+                                <option value="" selected disabled>...Please Select an option...</option>
+                                <option value="General Inquiry">General Inquiry</option>
+                                <option value="Bulk / School Orders">Bulk / School Orders</option>
+                                <option value="Distribution / Partnership">Distribution / Partnership</option>
+                                <option value="Publishing & Rights">Publishing & Rights</option>
+                                <option value="Order Support">Order Support</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ContactAddress">Address</label>
+                        <input type="text" id="ContactAddress" name="Address" class="contact-input" placeholder="City, State or full address" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ContactMessage">Your Message</label>
+                        <textarea id="ContactMessage" name="Message" class="contact-textarea" placeholder="Tell us how we can help you..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-send-message">
+                        Send Message
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+
+                    @if (TempData["ContactSuccess"] != null)
+                    {
+                        <div class="form-status-msg" style="display:block;">
+                            @TempData["ContactSuccess"]
+                        </div>
+                    }
+                </form>
+            </div>
+
+            <!-- Right: Embedded Google Map -->
+            <div class="contact-map-card contact-reveal">
+                <div class="map-frame-wrap">
+                    <iframe
+                        title="B Jain Publishers Pvt Ltd - Sector 63 Noida Location Map"
+                        src="https://maps.google.com/maps?q=B+Jain+Publishers+Pvt+Ltd,+D-157,+Sector+63,+Noida,+Uttar+Pradesh+201301&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="map-footer-bar">
+                    <div class="map-hours">
+                        <strong>B Jain Publishers Pvt. Ltd.</strong>
+                        <span>D-157, Sector 63, Noida, UP 201301</span>
+                    </div>
+                    <a class="btn-open-maps"
+                       href="https://www.google.com/maps/search/?api=1&query=B+Jain+Publishers+Pvt+Ltd+D-157+Sector+63+Noida+Uttar+Pradesh+201301"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Open in Maps
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const items = document.querySelectorAll(".pegasus-contact-page .contact-reveal");
+
+        if (!("IntersectionObserver" in window)) {
+            items.forEach(el => el.classList.add("is-visible"));
+            return;
+        }
+
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const siblings = Array.from(el.parentElement.children);
+                    const index = siblings.indexOf(el);
+                    el.style.transitionDelay = `${(index % 3) * 80}ms`;
+                    el.classList.add("is-visible");
+                    obs.unobserve(el);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        items.forEach(item => observer.observe(item));
+    });
+</script>

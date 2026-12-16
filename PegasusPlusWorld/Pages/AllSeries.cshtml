@@ -1,0 +1,521 @@
+﻿@model PegasusPlusWorld.Models.ViewModels.AllSeriesViewModel
+@using System
+@using System.Linq
+@{
+    ViewData["Title"] = "All Series";
+    var categories = Model.Series
+        .Select(s => s.CategoryName)
+        .Where(c => !string.IsNullOrWhiteSpace(c))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(c => c)
+        .ToList();
+
+    var tintClasses = new[] { "tint-lavender", "tint-mint", "tint-blush", "tint-sage" };
+}
+
+@section Styles {
+    <style>
+        .all-series-page {
+            background: linear-gradient(180deg, #fffdf7 0%, #f7f9fc 100%);
+            padding: 48px 0 80px;
+            min-height: 75vh;
+        }
+
+        .series-hero-bar {
+            background: linear-gradient(135deg, #f0ecf7 0%, #eff6ff 100%);
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 36px 32px;
+            margin-bottom: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .series-hero-bar .eyebrow {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #533d78;
+            background: #ffffff;
+            padding: 5px 14px;
+            border-radius: 999px;
+            border: 1px solid #e4ddf0;
+            margin-bottom: 10px;
+        }
+
+        .series-hero-bar h1 {
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            font-weight: 800;
+            color: #1B4B82;
+            margin: 0 0 6px;
+        }
+
+        .series-hero-bar p {
+            color: #5c606e;
+            margin: 0;
+            font-size: 0.98rem;
+        }
+
+        .series-count-pill {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 20px;
+            text-align: center;
+            min-width: 130px;
+        }
+
+        .series-count-pill strong {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #9e2a3b;
+            line-height: 1.1;
+        }
+
+        .series-count-pill span {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Search & Category Filter Bar */
+        .series-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .series-search-wrap {
+            position: relative;
+            flex: 1 1 280px;
+            max-width: 400px;
+        }
+
+        .series-search-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        .series-search-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px 0 40px;
+            border: 1px solid #dbe2ea;
+            border-radius: 10px;
+            background: #ffffff;
+            font-size: 0.92rem;
+            color: #1e293b;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .series-search-input:focus {
+            border-color: #533d78;
+            box-shadow: 0 0 0 3px rgba(83, 61, 120, 0.12);
+        }
+
+        .category-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cat-pill-btn {
+            border: 1px solid #dbe2ea;
+            background: #ffffff;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .cat-pill-btn:hover {
+            border-color: #533d78;
+            color: #533d78;
+        }
+
+        .cat-pill-btn.active {
+            background: #533d78;
+            border-color: #533d78;
+            color: #ffffff;
+        }
+
+        /* Series Grid */
+        .all-series-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .series-card-link {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border: 1px solid #e6e4df;
+            border-radius: 16px;
+            padding: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            height: 100%;
+        }
+
+        .series-card-link:hover {
+            transform: translateY(-4px);
+            border-color: #c8bddb;
+            box-shadow: 0 12px 28px rgba(27, 75, 130, 0.09);
+            color: inherit;
+        }
+
+        .series-thumb-stage {
+            height: 210px;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .tint-lavender { background: #f0ecf8; }
+        .tint-mint { background: #e3f2f0; }
+        .tint-blush { background: #faeef2; }
+        .tint-sage { background: #eff3e5; }
+
+        .series-thumb-stage img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+            box-shadow: 0 6px 16px rgba(30, 32, 40, 0.10);
+            transition: transform 0.3s ease;
+        }
+
+        .series-card-link:hover .series-thumb-stage img {
+            transform: scale(1.04);
+        }
+
+        .series-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #7a7e8c;
+            font-size: 0.82rem;
+        }
+
+        .series-placeholder i {
+            font-size: 2rem;
+            opacity: 0.6;
+        }
+
+        .series-card-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 14px 8px 6px;
+            gap: 6px;
+        }
+
+        .series-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .bc-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #533d78;
+            background: #efeaf8;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+
+        .cat-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #0d9488;
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .series-card-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1e2028;
+            line-height: 1.3;
+            margin: 2px 0 0;
+        }
+
+        .series-card-desc {
+            font-size: 0.84rem;
+            color: #64748b;
+            line-height: 1.45;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .series-card-foot {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid #f1f0ec;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.8rem;
+        }
+
+        .series-meta-text {
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .series-open-cta {
+            font-weight: 700;
+            color: #9e2a3b;
+            white-space: nowrap;
+        }
+
+        .series-empty-box {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 48px 24px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @@media (max-width: 1199.98px) {
+            .all-series-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @@media (max-width: 820px) {
+            .all-series-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+
+        @@media (max-width: 540px) {
+            .all-series-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .series-hero-bar {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+}
+
+<section class="all-series-page">
+    <div class="container-fluid px-3 px-lg-4 px-xl-5">
+
+        <!-- Header Banner -->
+        <div class="series-hero-bar">
+            <div>
+                <span class="eyebrow">Pegasus Trade Catalogue</span>
+                <h1>All Book Series</h1>
+                <p>Click any series or BC number below to view its full title list, specs, and downloadable assets.</p>
+            </div>
+            <div class="series-count-pill">
+                <strong id="visibleSeriesCount">@Model.Series.Count</strong>
+                <span>Series</span>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="alert alert-warning rounded-4 border-0 shadow-sm mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.ErrorMessage
+            </div>
+        }
+
+        @if (!Model.Series.Any())
+        {
+            <div class="series-empty-box">
+                <i class="bi bi-journals fs-1 d-block mb-2 text-secondary"></i>
+                <h5 class="fw-bold text-dark">No series available right now</h5>
+                <p class="mb-0">Please check back shortly or verify the PEMS series list API connection.</p>
+            </div>
+        }
+        else
+        {
+            <!-- Search & Category Filters -->
+            <div class="series-toolbar">
+                <div class="series-search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input id="seriesSearchInput"
+                           type="search"
+                           class="series-search-input"
+                           placeholder="Search by series name, BC number, or category..."
+                           autocomplete="off" />
+                </div>
+
+                @if (categories.Any())
+                {
+                    <div class="category-pills" role="group" aria-label="Filter by category">
+                        <button type="button" class="cat-pill-btn active" data-category="all">All</button>
+                        @foreach (var cat in categories)
+                        {
+                            <button type="button" class="cat-pill-btn" data-category="@cat!.ToLowerInvariant()">@cat</button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Series Grid -->
+            <div id="allSeriesGrid" class="all-series-grid">
+               @for (var i = 0; i < Model.Series.Count; i++)
+{
+    var s = Model.Series[i];
+    var tint = tintClasses[i % tintClasses.Length];
+    var detailUrl = $"/Marketing/SeriesMarketing?bcNo={Uri.EscapeDataString(s.BcNo ?? string.Empty)}";
+ var thumbUrl = $"/Marketing/GetSeriesOverviewImage?bcNo={Uri.EscapeDataString(s.BcNo ?? string.Empty)}";
+    var snippet = !string.IsNullOrWhiteSpace(s.OneLineDescription) ? s.OneLineDescription : s.FiftyCharHook;
+    var metaText = string.Join(" · ", new[]
+    {
+        s.TitleCount > 0 ? $"{s.TitleCount} {(s.TitleCount == 1 ? "title" : "titles")}" : null,
+        s.AgeRange
+    }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+    var searchBlob = $"{s.SeriesName} {s.BcNo} {s.CategoryName} {s.BrandName} {s.AgeRange}".ToLowerInvariant();
+    var catKey = (s.CategoryName ?? string.Empty).ToLowerInvariant();
+
+    <a href="@detailUrl"
+       class="series-card-link"
+       data-search="@searchBlob"
+       data-category="@catKey">
+      <div class="series-thumb-stage @tint">
+    @if (!string.IsNullOrWhiteSpace(s.BcNo))
+    {
+        <img src="@thumbUrl"
+             alt="@s.SeriesName — Series Overview"
+             loading="lazy"
+             decoding="async"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="series-placeholder" style="display:none;">
+            <i class="bi bi-book"></i>
+            <span>@s.BcNo</span>
+        </div>
+    }
+    else
+    {
+        <div class="series-placeholder">
+            <i class="bi bi-book"></i>
+            <span>@s.BcNo</span>
+        </div>
+    }
+</div>
+
+                        <div class="series-card-body">
+                            <div class="series-badges">
+                                @if (!string.IsNullOrWhiteSpace(s.BcNo))
+                                {
+                                    <span class="bc-badge">@s.BcNo</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(s.CategoryName))
+                                {
+                                    <span class="cat-badge">@s.CategoryName</span>
+                                }
+                            </div>
+
+                            <h2 class="series-card-title">@s.SeriesName</h2>
+
+                            @if (!string.IsNullOrWhiteSpace(snippet))
+                            {
+                                <p class="series-card-desc">@snippet</p>
+                            }
+
+                            <div class="series-card-foot">
+                                <span class="series-meta-text">@metaText</span>
+                                <span class="series-open-cta">Open series &rsaquo;</span>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+
+            <div id="seriesNoMatch" class="series-empty-box mt-3" hidden>
+                <i class="bi bi-search fs-2 d-block mb-2"></i>
+                <p class="mb-0">No series matched your search. Try a different series name or BC number.</p>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("seriesSearchInput");
+            const cards = Array.from(document.querySelectorAll("#allSeriesGrid .series-card-link"));
+            const catButtons = Array.from(document.querySelectorAll(".cat-pill-btn"));
+            const countEl = document.getElementById("visibleSeriesCount");
+            const noMatchEl = document.getElementById("seriesNoMatch");
+
+            if (!cards.length) return;
+
+            let activeCategory = "all";
+
+            function filterSeries() {
+                const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+                let visible = 0;
+
+                cards.forEach(card => {
+                    const matchText = (card.dataset.search || "").includes(query);
+                    const matchCat = activeCategory === "all" || (card.dataset.category || "") === activeCategory;
+                    const show = matchText && matchCat;
+                    card.hidden = !show;
+                    if (show) visible++;
+                });
+
+                if (countEl) countEl.textContent = visible;
+                if (noMatchEl) noMatchEl.hidden = visible > 0;
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener("input", filterSeries);
+            }
+
+            catButtons.forEach(btn => {
+                btn.addEventListener("click", function () {
+                    catButtons.forEach(b => b.classList.remove("active"));
+                    this.classList.add("active");
+                    activeCategory = this.dataset.category || "all";
+                    filterSeries();
+                });
+            });
+        });
+    </script>
+}
