@@ -1,0 +1,358 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+@section Styles {
+    <style>
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #EFF6FF 0%, #F0FDFA 55%, #FEF3C7 100%);
+            padding: 5rem 0 4.5rem;
+        }
+
+        .hero-badge {
+            background-color: rgba(13, 148, 136, 0.12);
+            color: var(--pegasus-teal);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.45rem 1rem;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .hero-title {
+            color: var(--pegasus-navy);
+            font-weight: 900;
+            line-height: 1.18;
+        }
+
+        .hero-card {
+            background: #FFFFFF;
+            border-radius: 24px;
+            box-shadow: 0 18px 40px rgba(27, 75, 130, 0.12);
+            border: 1px solid rgba(27, 75, 130, 0.08);
+        }
+
+        /* Feature Cards */
+        .pegasus-card {
+            border: none;
+            border-radius: 18px;
+            background: #FFFFFF;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            height: 100%;
+        }
+
+            .pegasus-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 14px 30px rgba(27, 75, 130, 0.12);
+            }
+
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .bg-soft-blue {
+            background-color: #DBEAFE;
+            color: var(--pegasus-navy);
+        }
+
+        .bg-soft-teal {
+            background-color: #CCFBF1;
+            color: var(--pegasus-teal);
+        }
+
+        .bg-soft-amber {
+            background-color: #FEF3C7;
+            color: #D97706;
+        }
+
+        /* Milestones Stats Band */
+        .stats-band {
+            background-color: var(--pegasus-navy);
+            color: #FFFFFF;
+            border-radius: 24px;
+        }
+
+        .stat-number {
+            font-family: 'Nunito', sans-serif;
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: var(--pegasus-amber);
+        }
+
+        /* News Filter Tabs */
+        .filter-btn {
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: var(--pegasus-navy);
+            font-weight: 600;
+            font-size: 0.88rem;
+            padding: 0.45rem 1.1rem;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+        }
+
+            .filter-btn.active,
+            .filter-btn:hover {
+                background-color: var(--pegasus-teal);
+                border-color: var(--pegasus-teal);
+                color: #FFFFFF;
+            }
+
+        /* Community Banner */
+        .community-banner {
+            background: linear-gradient(135deg, var(--pegasus-navy), var(--pegasus-teal));
+            border-radius: 24px;
+            color: #FFFFFF;
+        }
+    </style>
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-7">
+                <span class="hero-badge mb-3">
+                    <i class="bi bi-heart-fill"></i> Children's Well-Being &amp; Joyful Learning
+                </span>
+                <h1 class="display-4 hero-title mb-3">
+                    Building Brighter Futures Through Stories, Play &amp; Well-Being
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    Welcome to <strong>Pegasus World</strong>. As part of the BJain legacy, we craft engaging books,
+                    holistic well-being programs, and creative learning experiences that nurture curiosity in every child.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/Portfolio/Brands" class="btn btn-lg rounded-pill px-4 text-white fw-semibold" style="background-color: var(--pegasus-navy);">
+                        Explore Portfolio
+                    </a>
+                    <a href="/PegasusPlus" class="btn btn-pegasus-plus btn-lg rounded-pill px-4">
+                        Discover Pegasus Plus
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="hero-card p-4 p-md-5">
+                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Pegasus_Logo.png?v=1785925685"
+                         alt="Pegasus World" class="img-fluid mb-3" style="max-height: 115px;" />
+                    <h4 class="fw-bold mb-2" style="color: var(--pegasus-navy);">Trusted by Parents &amp; Educators</h4>
+                    <p class="text-muted small mb-0">
+                        Championing joyful childhood development, emotional well-being, and foundational literacy worldwide.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Core Pillars -->
+<section class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="text-uppercase fw-bold small" style="color: var(--pegasus-teal); letter-spacing: 1px;">Our View &amp; Purpose</span>
+            <h2 class="fw-bold mt-1" style="color: var(--pegasus-navy);">Our World at a Glance</h2>
+            <p class="text-muted mx-auto" style="max-width: 640px;">
+                Combining BJain's heritage with modern child-centric research to create meaningful impact across homes, schools, and communities.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card pegasus-card p-4">
+                    <div class="icon-box bg-soft-blue"><i class="bi bi-compass"></i></div>
+                    <h4 class="fw-bold">Who We Are</h4>
+                    <p class="text-muted small">
+                        Explore our Purpose, Position, About Us, and the BJain story that drives our commitment to children's well-being.
+                    </p>
+                    <a href="/WhoWeAre/Purpose" class="fw-semibold text-decoration-none mt-auto" style="color: var(--pegasus-navy);">
+                        Read More <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card pegasus-card p-4">
+                    <div class="icon-box bg-soft-teal"><i class="bi bi-grid-1x2"></i></div>
+                    <h4 class="fw-bold">Our Portfolio</h4>
+                    <p class="text-muted small">
+                        Discover our specialized Brands and Divisions spanning children's books, activity kits, and developmental resources.
+                    </p>
+                    <a href="/Portfolio/Brands" class="fw-semibold text-decoration-none mt-auto" style="color: var(--pegasus-teal);">
+                        View Brands &amp; Divisions <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card pegasus-card p-4">
+                    <div class="icon-box bg-soft-amber"><i class="bi bi-people"></i></div>
+                    <h4 class="fw-bold">Partner With Us</h4>
+                    <p class="text-muted small">
+                        Join our growing ecosystem as a Vendor, Reseller, Employee, SME, Author, or Influencer shaping young minds.
+                    </p>
+                    <a href="/Partner/Resellers" class="fw-semibold text-decoration-none mt-auto" style="color: #D97706;">
+                        Collaborate Today <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Events & Milestones Stats Band -->
+<section class="py-4" id="milestones">
+    <div class="container">
+        <div class="stats-band p-4 p-md-5 shadow">
+            <div class="row text-center gy-4">
+                <div class="col-6 col-md-3">
+                    <div class="stat-number" data-target="5000">0</div>
+                    <div class="small text-white-50">Titles &amp; Learning Kits</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-number" data-target="45">0</div>
+                    <div class="small text-white-50">Global Exhibitions</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-number" data-target="120">0</div>
+                    <div class="small text-white-50">Community Workshops</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-number" data-target="30">0</div>
+                    <div class="small text-white-50">Industry Awards</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- In the News -->
+<section class="py-5" id="news">
+    <div class="container py-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+            <div>
+                <h2 class="fw-bold mb-1" style="color: var(--pegasus-navy);">In the News</h2>
+                <p class="text-muted small mb-0">Latest updates across our Team, Customers, and new Launches.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2" id="newsFilters">
+                <button class="filter-btn active" data-filter="all">All Updates</button>
+                <button class="filter-btn" data-filter="team">Team</button>
+                <button class="filter-btn" data-filter="customers">Customers</button>
+                <button class="filter-btn" data-filter="launches">Launches</button>
+            </div>
+        </div>
+
+        <div class="row g-4" id="newsGrid">
+            <div class="col-md-4 news-item" data-category="launches">
+                <div class="card pegasus-card p-4">
+                    <span class="badge bg-warning text-dark align-self-start mb-2">Launches</span>
+                    <h5 class="fw-bold">New Early Well-Being Series Released</h5>
+                    <p class="text-muted small mb-0">Introducing our latest interactive mindfulness and activity collection for children aged 3–8.</p>
+                </div>
+            </div>
+            <div class="col-md-4 news-item" data-category="team">
+                <div class="card pegasus-card p-4">
+                    <span class="badge bg-primary align-self-start mb-2">Team</span>
+                    <h5 class="fw-bold">Pegasus Editorial Team Honored at Book Fair</h5>
+                    <p class="text-muted small mb-0">Our creative and editorial teams celebrated excellence in children's educational publishing.</p>
+                </div>
+            </div>
+            <div class="col-md-4 news-item" data-category="customers">
+                <div class="card pegasus-card p-4">
+                    <span class="badge bg-success align-self-start mb-2">Customers</span>
+                    <h5 class="fw-bold">Partnering with 200+ Schools This Year</h5>
+                    <p class="text-muted small mb-0">Educators and parents share how Pegasus learning tools support joyful classroom engagement.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Community & Impact Banner -->
+<section class="py-4">
+    <div class="container">
+        <div class="community-banner p-4 p-md-5 shadow">
+            <div class="row align-items-center gy-4">
+                <div class="col-lg-8">
+                    <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill">Community &amp; Pegasus Plus</span>
+                    <h2 class="fw-bold mb-2">Workshops &amp; Ekal Vidyalaya Initiative</h2>
+                    <p class="mb-0 text-white-50">
+                        Every child deserves access to joyful learning. Join our interactive children's workshops,
+                        explore Pegasus Plus benefits, or support grassroots literacy through the Ekal Vidyalaya Initiative.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="/Community/EkalVidyalaya" class="btn btn-light btn-lg rounded-pill px-4 fw-bold" style="color: var(--pegasus-navy);">
+                        Join the Initiative
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // 1. Interactive News Filter
+            const filterButtons = document.querySelectorAll("#newsFilters .filter-btn");
+            const newsItems = document.querySelectorAll("#newsGrid .news-item");
+
+            filterButtons.forEach(btn => {
+                btn.addEventListener("click", function () {
+                    const category = this.getAttribute("data-filter");
+
+                    filterButtons.forEach(b => b.classList.toggle("active", b === this));
+                    newsItems.forEach(item => {
+                        const itemCategory = item.getAttribute("data-category");
+                        item.style.display = (category === "all" || itemCategory === category) ? "block" : "none";
+                    });
+                });
+            });
+
+            // 2. Animated Milestone Counters
+            const milestonesSection = document.getElementById("milestones");
+            const counters = document.querySelectorAll(".stat-number");
+            let countersStarted = false;
+
+            if (milestonesSection && counters.length) {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting && !countersStarted) {
+                            countersStarted = true;
+                            counters.forEach(counter => {
+                                const target = parseInt(counter.getAttribute("data-target"), 10);
+                                const step = target / 60;
+                                let current = 0;
+
+                                const timer = setInterval(() => {
+                                    current += step;
+                                    if (current >= target) {
+                                        counter.textContent = target.toLocaleString() + "+";
+                                        clearInterval(timer);
+                                    } else {
+                                        counter.textContent = Math.floor(current).toLocaleString();
+                                    }
+                                }, 20);
+                            });
+                        }
+                    });
+                }, { threshold: 0.35 });
+
+                observer.observe(milestonesSection);
+            }
+        });
+    </script>
+}

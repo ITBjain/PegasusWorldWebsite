@@ -1,0 +1,298 @@
+﻿@page "/OurVision"
+@model PegasusPlusWorld.Pages.OurVisionModel
+@{
+    ViewData["Title"] = "Our Vision";
+}
+
+@section Styles {
+    <style>
+        /* Simple top reading progress bar */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background-color: #1B4B82;
+            z-index: 1060;
+            transition: width 0.1s ease-out;
+        }
+
+        /* Clean Page Header */
+        .vision-hero {
+            background-color: #FFFFFF;
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        .vision-eyebrow {
+            display: inline-block;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #64748B;
+            margin-bottom: 0.5rem;
+        }
+
+        .vision-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(2rem, 3.5vw, 2.8rem);
+            font-weight: 800;
+            color: #1B4B82;
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+        }
+
+        .vision-divider {
+            width: 60px;
+            height: 3px;
+            background-color: #1B4B82;
+            border-radius: 3px;
+            margin: 0 auto;
+        }
+
+        /* Wider Hero Image Container */
+        .vision-image-wrap {
+            max-width: 1140px;
+            margin: 0 auto 2.5rem;
+            padding: 0 20px;
+        }
+
+        .vision-image-frame {
+            background: #FFFFFF;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .vision-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        /* Wider Content Area */
+        .vision-article {
+            max-width: 1140px;
+            margin: 0 auto 4rem;
+            padding: 0 20px;
+        }
+
+        .vision-paper {
+            background-color: #FFFFFF;
+            border-radius: 14px;
+            padding: 2.75rem 3.25rem;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .vision-paper p {
+            font-size: 1.06rem;
+            line-height: 1.85;
+            color: #334155;
+            margin-bottom: 1.35rem;
+        }
+
+        .vision-lead {
+            font-size: 1.15rem !important;
+            color: #1E293B !important;
+            line-height: 1.8 !important;
+        }
+
+        .vision-paper strong {
+            color: #1B4B82;
+            font-weight: 700;
+        }
+
+        /* Simple Stat Callout */
+        .vision-stat-callout {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            background-color: #F8FAFC;
+            border-left: 4px solid #1B4B82;
+            border-radius: 0 10px 10px 0;
+            padding: 1.2rem 1.5rem;
+            margin: 1.75rem 0;
+        }
+
+        .vision-stat-num {
+            font-family: 'Nunito', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1B4B82;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .vision-stat-callout p {
+            margin: 0 !important;
+            font-size: 1.02rem !important;
+            line-height: 1.7 !important;
+            color: #334155 !important;
+        }
+
+        /* Simple Pull Quote */
+        .vision-quote {
+            margin: 2.25rem 0;
+            padding: 1.65rem 2rem;
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .vision-quote p {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.3rem !important;
+            font-weight: 700;
+            color: #1B4B82 !important;
+            line-height: 1.5 !important;
+            margin: 0 !important;
+        }
+
+        /* Commitment Section */
+        .commitment-box {
+            margin-top: 2.25rem;
+            padding-top: 2rem;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .commitment-heading {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #1B4B82;
+            border-left: 4px solid #0D9488;
+            padding-left: 0.9rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.3;
+        }
+
+        .commitment-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Responsive Adjustments */
+        @@media (max-width: 767.98px) {
+            .vision-hero {
+                padding: 2rem 0 1.5rem;
+            }
+
+            .vision-paper {
+                padding: 1.6rem 1.35rem;
+            }
+
+            .vision-paper p {
+                font-size: 1rem;
+                line-height: 1.75;
+            }
+
+            .vision-lead {
+                font-size: 1.06rem !important;
+            }
+
+            .vision-stat-callout {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+                padding: 1rem 1.2rem;
+            }
+
+            .vision-quote {
+                padding: 1.25rem 1rem;
+            }
+
+            .vision-quote p {
+                font-size: 1.15rem !important;
+            }
+
+            .commitment-heading {
+                font-size: 1.35rem;
+            }
+        }
+    </style>
+}
+
+<!-- Subtle Reading Progress Bar -->
+<div class="reading-progress" id="readingProgress"></div>
+
+<!-- Page Header -->
+<section class="vision-hero">
+    <div class="container">
+        <span class="vision-eyebrow">Pegasus World</span>
+        <h1 class="vision-title">Our Vision</h1>
+        <div class="vision-divider"></div>
+    </div>
+</section>
+
+<!-- Hero Image -->
+<div class="vision-image-wrap">
+    <div class="vision-image-frame">
+        <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Our_Vision.jpg?v=1765180001"
+             alt="Children enjoying a screen-free childhood"
+             class="vision-image" />
+    </div>
+</div>
+
+<!-- Main Story Content -->
+<article class="vision-article">
+    <div class="vision-paper">
+        <p class="vision-lead">
+            We all remember the simple joy of childhood: scraped knees, endless giggles, and making up games that lasted all afternoon. Today, that world is often replaced by the glow of screens. The laughter is fading into silence as little ones spend their most important, formative years swiping and scrolling.
+        </p>
+
+        <div class="vision-stat-callout">
+            <div class="vision-stat-num">74%</div>
+            <p>
+                This shift truly matters. Children as young as two are already spending hours in front of screens; in fact, about <strong>74% of parents with toddlers</strong> report their child watches videos on a smartphone regularly. We know modern life is busy, and sometimes a device offers a moment of peace for working parents.
+            </p>
+        </div>
+
+        <p>
+            We're not here to blame! Technology offers connection and learning. But the cost is too high—extensive screen use can dim a child's imagination, weaken their social muscles, shorten their attention, and make it harder to handle big feelings.
+        </p>
+
+        <p>
+            At Pegasus, we are rewriting this story. We are a children’s wellbeing company on a mission to bring back the beauty of a screen-free childhood. We create books, puzzles, and games that invite kids to live, explore, and create with the real play.
+        </p>
+
+        <p>
+            We dream of little hands building castles, strong voices telling stories, and imaginations running free. We want screen-time to be a choice, not the automatic default. Our thoughtfully designed books, puzzles, and play experiences are an invitation for families to step away from the screen and step into a playful, curious, and connected childhood.
+        </p>
+
+        <blockquote class="vision-quote">
+            <p>“When children are free from the constant digital hum, the real light of childhood can shine through.”</p>
+        </blockquote>
+
+        <div class="commitment-box">
+            <h2 class="commitment-heading">Our Commitment at Pegasus</h2>
+            <p>
+                At Pegasus, we are committed to promoting screen-free childhoods through enriching products, books, and play experiences. We believe in developing imagination with hands-on activities that spark curiosity and creativity, and nurturing social skills by encouraging interactive, collaborative play rather than solitary screen time.
+            </p>
+            <p>
+                Our goal is to strengthen focus &amp; cognitive growth through mindful, purposeful engagement, and build emotional resilience with tools and games that help children navigate feelings in healthy ways. Being the flag bearer of children’s wellbeing, we focus on supporting parents with accessible, easy-to-use alternatives to digital entertainment and creating meaningful family time through activities that encourage bonding, storytelling, and shared joy. Every product is thoughtfully designed, rooted in child development principles and holistic wellbeing, to help children reconnect with the real world like nature, textures, conversations, and unstructured play.
+            </p>
+        </div>
+    </div>
+</article>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const progressBar = document.getElementById("readingProgress");
+            if (!progressBar) return;
+
+            window.addEventListener("scroll", function () {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const scrolled = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                progressBar.style.width = Math.min(100, Math.max(0, scrolled)) + "%";
+            });
+        });
+    </script>
+}
