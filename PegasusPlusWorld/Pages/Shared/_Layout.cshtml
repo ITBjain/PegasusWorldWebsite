@@ -440,6 +440,46 @@
                 <div class="collapse navbar-collapse" id="pegasusMainNav">
                     <ul class="navbar-nav pegasus-nav-list mx-auto mb-3 mb-xl-0 align-items-xl-center">
 
+                        <!-- About Us -->
+<li class="nav-item dropdown">
+    <a class="nav-link pegasus-nav-link" asp-page="/AboutUs" id="navAboutUs" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        About Us <i class="bi bi-chevron-down nav-chevron"></i>
+    </a>
+    <ul class="dropdown-menu pegasus-dropdown" aria-labelledby="navAboutUs">
+        <li><div class="dd-section-label">About Pegasus</div></li>
+        <li>
+            <a class="dropdown-item pegasus-dd-item" href="/OurStory">
+                <span class="dd-icon dd-amber"><i class="bi bi-book-half"></i></span>
+                <span class="dd-text">
+                    <strong>Our Story</strong>
+                    <small>How Pegasus began &amp; grew</small>
+                </span>
+                <i class="bi bi-arrow-right dd-arrow"></i>
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item pegasus-dd-item" asp-page="/Who We Are">
+                <span class="dd-icon dd-blue"><i class="bi bi-people"></i></span>
+                <span class="dd-text">
+                    <strong>Who We Are</strong>
+                    <small>Our mission, people &amp; values</small>
+                </span>
+                <i class="bi bi-arrow-right dd-arrow"></i>
+            </a>
+        </li>
+        <li>
+            <a class="dropdown-item pegasus-dd-item" asp-page="/Publishwithus">
+                <span class="dd-icon dd-teal"><i class="bi bi-pen"></i></span>
+                <span class="dd-text">
+                    <strong>Publish With Us</strong>
+                    <small>Write &amp; collaborate with Pegasus</small>
+                </span>
+                <i class="bi bi-arrow-right dd-arrow"></i>
+            </a>
+        </li>
+    </ul>
+</li>
+
                         <!-- 1. Who We Are (Updated with Our Story & Leadership Team) -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navWhoWeAre" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -448,20 +488,8 @@
                             <div class="dropdown-menu pegasus-dropdown pegasus-dropdown-wide" aria-labelledby="navWhoWeAre">
                                 <div class="dd-section-label">About Pegasus World</div>
                                 <div class="dd-grid-2">
-                                    <a class="dropdown-item pegasus-dd-item" href="/OurStory">
-                                        <span class="dd-icon dd-amber"><i class="bi bi-book-half"></i></span>
-                                        <span class="dd-text">
-                                            <strong>Our Story</strong>
-                                            <small>Playful learning &amp; video</small>
-                                        </span>
-                                    </a>
-                                    <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre">
-                                        <span class="dd-icon dd-rose"><i class="bi bi-people-fill"></i></span>
-                                        <span class="dd-text">
-                                            <strong>Leadership Team</strong>
-                                            <small>The people behind Pegasus</small>
-                                        </span>
-                                    </a>
+                                    
+                                  
                                     <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre/Purpose">
                                         <span class="dd-icon dd-blue"><i class="bi bi-compass"></i></span>
                                         <span class="dd-text">
@@ -476,13 +504,7 @@
                                             <small>Where we stand in the industry</small>
                                         </span>
                                     </a>
-                                    <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre/AboutUs">
-                                        <span class="dd-icon dd-amber"><i class="bi bi-heart"></i></span>
-                                        <span class="dd-text">
-                                            <strong>About Us</strong>
-                                            <small>The Pegasus World overview</small>
-                                        </span>
-                                    </a>
+                                 
                                     <a class="dropdown-item pegasus-dd-item" href="/WhoWeAre/AboutBJain">
                                         <span class="dd-icon dd-purple"><i class="bi bi-building"></i></span>
                                         <span class="dd-text">
@@ -729,7 +751,7 @@
                             </a>
                             <ul class="dropdown-menu pegasus-dropdown dropdown-menu-end" aria-labelledby="navConnect">
                                 <li>
-                                    <a class="dropdown-item pegasus-dd-item" href="/ContactUs">
+                                    <a class="dropdown-item pegasus-dd-item" asp-page="/Contact Us">
                                         <span class="dd-icon dd-blue"><i class="bi bi-telephone"></i></span>
                                         <span class="dd-text">
                                             <strong>Contact Us</strong>

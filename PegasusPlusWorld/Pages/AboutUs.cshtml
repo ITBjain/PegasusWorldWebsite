@@ -1,0 +1,653 @@
+﻿@page "/AboutUs"
+@model PegasusPlusWorld.Pages.AboutUsModel
+@{
+    ViewData["Title"] = "About Us";
+}
+
+<!-- =========================================================
+     PEGASUS ABOUT US — EDITORIAL & DROPDOWN FLAG LAYOUT
+     Ready for Shopify Custom Liquid / HTML / Razor Pages
+     ========================================================= -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  .pg-about-wrapper {
+    --pg-red: #B8282E;
+    --pg-red-dark: #8E1B20;
+    --pg-cream: #FAF5EB;
+    --pg-cream-deep: #F2E8D5;
+    --pg-paper: #FFFDF8;
+    --pg-ink: #241E1C;
+    --pg-muted: #574E4A;
+    --pg-gold: #C8963E;
+
+    background-color: var(--pg-cream);
+    color: var(--pg-ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 64px 20px 88px;
+    overflow-x: hidden;
+  }
+
+  .pg-about-container {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  /* ---------- TOP SPLIT SECTION (IMAGE + SIDE TEXT) ---------- */
+  .pg-about-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 52px;
+    align-items: center;
+    margin-bottom: 52px;
+  }
+
+  /* Animated Pegasus Image Stage */
+  .pg-about-media-stage {
+    position: relative;
+    perspective: 1000px;
+  }
+
+  .pg-about-frame {
+    position: relative;
+    background: var(--pg-paper);
+    padding: 14px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(184, 40, 46, 0.18);
+    box-shadow: 0 18px 40px rgba(36, 30, 28, 0.08);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    animation: pgFloatGentle 6s ease-in-out infinite;
+  }
+
+  .pg-about-frame:hover {
+    box-shadow: 0 24px 48px rgba(184, 40, 46, 0.14);
+  }
+
+  .pg-about-img-wrap {
+    position: relative;
+    border-radius: 11px;
+    overflow: hidden;
+    background: var(--pg-cream-deep);
+  }
+
+  .pg-about-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-about-frame:hover .pg-about-img {
+    transform: scale(1.045);
+  }
+
+  /* Soft Diagonal Storybook Sheen Over Image */
+  .pg-about-img-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 253, 248, 0.38) 48%,
+      transparent 75%
+    );
+    transform: translateX(-120%);
+    animation: pgSheenSweep 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Subtle Floating Sparkles / Book Stars Over Image */
+  .pg-sparkle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    fill: var(--pg-cream);
+    filter: drop-shadow(0 2px 6px rgba(184, 40, 46, 0.45));
+    animation: pgTwinkle 3.8s ease-in-out infinite;
+  }
+
+  .pg-sparkle-1 {
+    top: 22px;
+    left: 24px;
+    width: 22px;
+    animation-delay: 0s;
+  }
+
+  .pg-sparkle-2 {
+    bottom: 28px;
+    right: 26px;
+    width: 18px;
+    fill: var(--pg-gold);
+    animation-delay: 1.4s;
+  }
+
+  .pg-sparkle-3 {
+    top: 48%;
+    right: 18px;
+    width: 14px;
+    animation-delay: 2.3s;
+  }
+
+  /* Vintage Heritage Stamp Badge on Image Corner */
+  .pg-heritage-badge {
+    position: absolute;
+    bottom: -14px;
+    left: 26px;
+    background: var(--pg-red);
+    color: var(--pg-cream);
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: 'Fraunces', serif;
+    font-size: 0.92rem;
+    letter-spacing: 0.03em;
+    box-shadow: 0 10px 22px rgba(142, 27, 32, 0.25);
+    border: 1.5px dashed rgba(250, 245, 235, 0.55);
+    z-index: 4;
+  }
+
+  /* Side Editorial Content */
+  .pg-about-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--pg-red);
+    margin-bottom: 12px;
+  }
+
+  .pg-about-eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 2px;
+    background: var(--pg-red);
+  }
+
+  .pg-about-heading {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    line-height: 1.16;
+    font-weight: 600;
+    color: var(--pg-ink);
+    margin: 0 0 22px;
+  }
+
+  .pg-about-heading em {
+    color: var(--pg-red);
+    font-style: italic;
+  }
+
+  .pg-passage {
+    font-size: 1.03rem;
+    line-height: 1.82;
+    color: var(--pg-muted);
+    margin: 0 0 24px;
+  }
+
+  /* Classic Editorial Drop Cap for Opening Paragraph */
+  .pg-dropcap::first-letter {
+    font-family: 'Fraunces', Georgia, serif;
+    float: left;
+    font-size: 3.6rem;
+    line-height: 0.84;
+    padding-right: 10px;
+    padding-top: 4px;
+    color: var(--pg-red);
+    font-weight: 700;
+  }
+
+  /* Bookplate-Style Stat Strip */
+  .pg-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1.5px solid rgba(36, 30, 28, 0.1);
+  }
+
+  .pg-stat-item {
+    padding: 10px 8px;
+    background: var(--pg-paper);
+    border: 1px solid rgba(184, 40, 46, 0.14);
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .pg-stat-num {
+    display: block;
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--pg-red);
+    line-height: 1.2;
+  }
+
+  .pg-stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--pg-muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- BELOW-IMAGE EDITORIAL PASSAGE ---------- */
+  .pg-below-passage {
+    position: relative;
+    background: var(--pg-paper);
+    border-left: 4px solid var(--pg-red);
+    border-radius: 0 14px 14px 0;
+    padding: 34px 40px;
+    margin-bottom: 58px;
+    box-shadow: 0 10px 30px rgba(36, 30, 28, 0.04);
+  }
+
+  .pg-below-label {
+    font-family: 'Fraunces', serif;
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: var(--pg-ink);
+    margin: 0 0 10px;
+  }
+
+  .pg-below-passage .pg-passage {
+    margin-bottom: 0;
+  }
+
+  /* ---------- HANGING DROPDOWN FLAGS SECTION ---------- */
+  .pg-flags-section {
+    position: relative;
+    padding-top: 14px;
+  }
+
+  /* Subtle Horizontal Banner Rod */
+  .pg-flag-rod {
+    width: 100%;
+    height: 8px;
+    background: linear-gradient(90deg, var(--pg-red-dark), var(--pg-gold), var(--pg-red-dark));
+    border-radius: 99px;
+    margin-bottom: -4px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 3px 8px rgba(36, 30, 28, 0.15);
+  }
+
+  .pg-flags-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+    padding: 0 18px;
+  }
+
+  /* Individual Swallowtail Pennant Flag */
+  .pg-flag-card {
+    position: relative;
+    filter: drop-shadow(0 14px 22px rgba(36, 30, 28, 0.1));
+    transition: transform 0.3s ease;
+  }
+
+  .pg-flag-card:hover {
+    transform: translateY(2px);
+  }
+
+  .pg-flag-inner {
+    position: relative;
+    padding: 26px 32px 58px;
+    /* Classic Swallowtail / V-Notched Hanging Flag Shape */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), 50% 100%, 0 calc(100% - 34px));
+    transition: background-color 0.3s ease;
+  }
+
+  /* Heritage Red Flag */
+  .pg-flag-red .pg-flag-inner {
+    background: linear-gradient(180deg, var(--pg-red) 0%, var(--pg-red-dark) 100%);
+    color: var(--pg-cream);
+  }
+
+  /* Warm Cream Flag */
+  .pg-flag-cream .pg-flag-inner {
+    background: linear-gradient(180deg, var(--pg-paper) 0%, var(--pg-cream-deep) 100%);
+    color: var(--pg-ink);
+    border-left: 2px solid rgba(184, 40, 46, 0.25);
+    border-right: 2px solid rgba(184, 40, 46, 0.25);
+  }
+
+  /* Stitched Inner Accent Line */
+  .pg-flag-inner::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    bottom: 42px;
+    border: 1px dashed rgba(250, 245, 235, 0.35);
+    pointer-events: none;
+  }
+
+  .pg-flag-cream .pg-flag-inner::before {
+    border-color: rgba(184, 40, 46, 0.28);
+  }
+
+  /* Clickable Flag Header (Dropdown Trigger) */
+  .pg-flag-trigger {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    color: inherit;
+  }
+
+  .pg-flag-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pg-flag-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    opacity: 0.85;
+  }
+
+  .pg-flag-cream .pg-flag-kicker {
+    color: var(--pg-red);
+  }
+
+  .pg-flag-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.38rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .pg-flag-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+  }
+
+  .pg-flag-red .pg-flag-icon {
+    background: rgba(250, 245, 235, 0.16);
+    color: var(--pg-cream);
+  }
+
+  .pg-flag-cream .pg-flag-icon {
+    background: rgba(184, 40, 46, 0.1);
+    color: var(--pg-red);
+  }
+
+  .pg-flag-card.is-open .pg-flag-icon {
+    transform: rotate(180deg);
+  }
+
+  /* Smooth Unfurling Dropdown Body */
+  .pg-flag-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.35s ease;
+    margin-top: 0;
+  }
+
+  .pg-flag-card.is-open .pg-flag-body {
+    grid-template-rows: 1fr;
+    margin-top: 18px;
+  }
+
+  .pg-flag-content {
+    overflow: hidden;
+  }
+
+  .pg-flag-text {
+    font-size: 0.98rem;
+    line-height: 1.8;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(250, 245, 235, 0.25);
+  }
+
+  .pg-flag-cream .pg-flag-text {
+    color: var(--pg-muted);
+    border-top-color: rgba(184, 40, 46, 0.18);
+  }
+
+  .pg-flag-hint {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    opacity: 0.78;
+  }
+
+  /* ---------- KEYFRAMES ---------- */
+  @@keyframes pgFloatGentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+
+  @@keyframes pgSheenSweep {
+    0%, 55% { transform: translateX(-130%); }
+    100% { transform: translateX(130%); }
+  }
+
+  @@keyframes pgTwinkle {
+    0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.5; }
+    50% { transform: scale(1.18) rotate(16deg); opacity: 1; }
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @@media (max-width: 960px) {
+    .pg-about-hero {
+      grid-template-columns: 1fr;
+      gap: 38px;
+    }
+
+    .pg-flags-grid {
+      grid-template-columns: 1fr;
+      padding: 0 6px;
+    }
+
+    .pg-below-passage {
+      padding: 26px 24px;
+    }
+  }
+
+  @@media (max-width: 560px) {
+    .pg-about-wrapper {
+      padding: 42px 14px 68px;
+    }
+
+    .pg-stats-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pg-flag-inner {
+      padding: 22px 22px 52px;
+    }
+  }
+</style>
+
+<section class="pg-about-wrapper" aria-label="About Pegasus">
+  <div class="pg-about-container">
+
+    <!-- 1. TOP SPLIT: ANIMATED IMAGE ON LEFT + TEXT ON RIGHT -->
+    <div class="pg-about-hero">
+      <div class="pg-about-media-stage">
+        <div class="pg-about-frame" id="pgImageTilt">
+          <div class="pg-about-img-wrap">
+            <!-- Animated Sparkle Accents Over Image -->
+            <svg class="pg-sparkle pg-sparkle-1" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+            </svg>
+            <svg class="pg-sparkle pg-sparkle-2" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+            </svg>
+            <svg class="pg-sparkle pg-sparkle-3" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+            </svg>
+
+            <img
+              class="pg-about-img"
+              src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/about_us_image-min.png?v=1759988058"
+              alt="Pegasus Children's Publishing & Well-Being"
+              loading="lazy"
+            />
+          </div>
+        </div>
+        <div class="pg-heritage-badge">Over 20 Years of Wonder</div>
+      </div>
+
+      <div class="pg-about-side-text">
+        <span class="pg-about-eyebrow">Our Story</span>
+        <h1 class="pg-about-heading">
+          A World of <em>Curiosity</em>, Connection &amp; Screen-Free Childhood
+        </h1>
+
+        <p class="pg-passage pg-dropcap">
+          Pegasus is not just a children’s publishing house, but a children’s well-being company whose mission is to create a world where every child can develop a sense of curiosity, connection, and be screen-free. For over two decades, we have been India’s foremost children’s publisher, inspiring the next generation with stories and activities that promote learning, creativity, and fun. Pegasus ignites the imagination of every child with entertaining books that engage children aged 0 to 12 years old. Our fascinating collection features over 2,000 book titles in print, transporting children into magical lands while building a lifelong interest in stories. Our books engage and entertain children around the world in over 150 countries and 30 languages.
+        </p>
+
+        <div class="pg-stats-strip">
+          <div class="pg-stat-item">
+            <span class="pg-stat-num">2,000+</span>
+            <span class="pg-stat-label">Titles in Print</span>
+          </div>
+          <div class="pg-stat-item">
+            <span class="pg-stat-num">150+</span>
+            <span class="pg-stat-label">Countries</span>
+          </div>
+          <div class="pg-stat-item">
+            <span class="pg-stat-num">30</span>
+            <span class="pg-stat-label">Languages</span>
+          </div>
+          <div class="pg-stat-item">
+            <span class="pg-stat-num">350+</span>
+            <span class="pg-stat-label">Distributors</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. BELOW THE IMAGE: EDITORIAL CONTINUATION PASSAGE -->
+    <div class="pg-below-passage">
+      <h2 class="pg-below-label">More Than Books — Reaching Young Learners Everywhere</h2>
+      <p class="pg-passage">
+        Pegasus is more than just books—our breadth of books includes early learning books, story books, books with puzzles, journals, and other materials, and we seek to develop the whole child in all age groups. We partner with 350+ global distributors to ensure easy access to our books and that students in schools, book fairs, retail locations, and online continue to read and enjoy. Pegasus is built around education, and we continue to develop other curriculum-related books and work with chain schools that seek to inspire young learners. To promote ease of access for families and others who enjoy reading, we continue to host pop-up shops at various locations around the city. You will find an exciting collection of our books at bookstores, stores with children’s sections, and at various online merchants.
+      </p>
+    </div>
+
+    <!-- 3. HANGING DROPDOWN FLAGS (RED & CREAM) -->
+    <div class="pg-flags-section">
+      <div class="pg-flag-rod" aria-hidden="true"></div>
+
+      <div class="pg-flags-grid">
+
+        <!-- HERITAGE RED DROPDOWN FLAG -->
+        <article class="pg-flag-card pg-flag-red is-open">
+          <div class="pg-flag-inner">
+            <button class="pg-flag-trigger" type="button" aria-expanded="true">
+              <span class="pg-flag-title-group">
+                <span class="pg-flag-kicker">B Jain Pegasus LLP &bull; Popcorn Toys</span>
+                <span class="pg-flag-title">Beyond Books: Play, Puzzles &amp; Popcorn</span>
+              </span>
+              <span class="pg-flag-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </button>
+
+            <div class="pg-flag-body">
+              <div class="pg-flag-content">
+                <p class="pg-flag-text">
+                  Promoting the footprint of B JAIN PEGASUS LLP - A Unit of B Jain Publisher Pvt. Ltd., Pegasus has been under the authorship of a leading children's book publisher for over 20 years. As the children's market matured, we recognized an unmet need for products beyond books, and quickly sought a solution with toys and games. Made with care and quality, Popcorn was born to develop and produce great products away from books, fun and educational toys, high-quality puzzles, imaginative playsets, Montessori-style items, toys made from wood, and fabric products; Popcorn has something for every child's interest and development.
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- WARM CREAM DROPDOWN FLAG -->
+        <article class="pg-flag-card pg-flag-cream is-open">
+          <div class="pg-flag-inner">
+            <button class="pg-flag-trigger" type="button" aria-expanded="true">
+              <span class="pg-flag-title-group">
+                <span class="pg-flag-kicker">300+ New Titles Annually</span>
+                <span class="pg-flag-title">Trusted by Parents &amp; Caregivers Worldwide</span>
+              </span>
+              <span class="pg-flag-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </button>
+
+            <div class="pg-flag-body">
+              <div class="pg-flag-content">
+                <p class="pg-flag-text">
+                  With over 300 new titles each year, it continues to grow while keeping its focus on quality, creativity, and supporting the well-being of children. Parents and caregivers around the world trust Pegasus to deliver books, puzzles, and toys that support children as they learn, dream, and imagine—together building a childhood based in curiosity and connection, and not screens.
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  (function () {
+    // 1. Interactive Dropdown Flags (Unfurl / Collapse)
+    const flagCards = document.querySelectorAll('.pg-flag-card');
+    flagCards.forEach((card) => {
+      const trigger = card.querySelector('.pg-flag-trigger');
+      if (!trigger) return;
+
+      trigger.addEventListener('click', () => {
+        const isOpen = card.classList.toggle('is-open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+
+    // 2. Subtle 3D Tilt Animation on the Pegasus Image on Mouse Move
+    const frame = document.getElementById('pgImageTilt');
+    if (frame && window.matchMedia('(pointer: fine)').matches) {
+      frame.addEventListener('mousemove', (e) => {
+        const rect = frame.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        frame.style.animationPlayState = 'paused';
+        frame.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+      });
+
+      frame.addEventListener('mouseleave', () => {
+        frame.style.transform = '';
+        frame.style.animationPlayState = 'running';
+      });
+    }
+  })();
+</script>

@@ -1,0 +1,402 @@
+﻿@page "/PegasusPlus"
+@model PegasusPlusWorld.Pages.PegasusPlusModel
+@{
+    ViewData["Title"] = "Download PegasusPlus";
+}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  .pg-app-page {
+    --pg-red: #B8282E;
+    --pg-red-dark: #8E1B20;
+    --pg-cream: #FAF5EB;
+    --pg-paper: #FFFDF8;
+    --pg-ink: #241E1C;
+    --pg-muted: #5F5652;
+    --pg-border: rgba(184, 40, 46, 0.14);
+
+    background: radial-gradient(circle at top right, #F4E8D6 0%, var(--pg-cream) 48%, #FFFDF8 100%);
+    color: var(--pg-ink);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    padding: 72px 20px 92px;
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .pg-app-container {
+    width: 100%;
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+
+  /* --- HEADER --- */
+  .pg-app-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 52px;
+  }
+
+  .pg-app-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(184, 40, 46, 0.09);
+    color: var(--pg-red);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .pg-app-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pg-red);
+  }
+
+  .pg-app-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--pg-ink);
+    margin: 0 0 14px;
+    line-height: 1.15;
+  }
+
+  .pg-app-title span {
+    color: var(--pg-red);
+  }
+
+  .pg-app-subtitle {
+    font-size: 1.04rem;
+    line-height: 1.65;
+    color: var(--pg-muted);
+    margin: 0;
+  }
+
+  /* --- CARDS GRID --- */
+  .pg-app-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    margin-bottom: 48px;
+  }
+
+  .pg-app-card {
+    position: relative;
+    background: var(--pg-paper);
+    border: 1.5px solid var(--pg-border);
+    border-radius: 20px;
+    padding: 34px 32px;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    box-shadow: 0 14px 34px rgba(36, 30, 28, 0.06);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s ease,
+                border-color 0.28s ease;
+    overflow: hidden;
+  }
+
+  /* Subtle Top Accent Bar */
+  .pg-app-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--pg-red);
+    opacity: 0.85;
+    transition: height 0.25s ease;
+  }
+
+  .pg-app-card.is-android::before {
+    background: linear-gradient(90deg, #00897b, #3ddc84);
+  }
+
+  .pg-app-card.is-ios::before {
+    background: linear-gradient(90deg, var(--pg-red), var(--pg-red-dark));
+  }
+
+  .pg-app-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 22px 44px rgba(36, 30, 28, 0.11);
+    border-color: rgba(184, 40, 46, 0.35);
+  }
+
+  .pg-app-card.is-android:hover {
+    border-color: rgba(0, 137, 123, 0.45);
+  }
+
+  /* --- ICON CIRCLE --- */
+  .pg-card-icon {
+    flex-shrink: 0;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+
+  .pg-app-card.is-android .pg-card-icon {
+    background: #eefaf7;
+    border: 1px solid rgba(0, 137, 123, 0.16);
+  }
+
+  .pg-app-card.is-ios .pg-card-icon {
+    background: #fbf1ef;
+    border: 1px solid rgba(184, 40, 46, 0.16);
+  }
+
+  .pg-app-card:hover .pg-card-icon {
+    transform: scale(1.07) rotate(-3deg);
+  }
+
+  .pg-platform-logo {
+    width: 42px !important;
+    height: 42px !important;
+    display: block !important;
+    object-fit: contain;
+  }
+
+  /* --- CARD TEXT & BUTTON --- */
+  .pg-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pg-platform-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--pg-muted);
+    margin-bottom: 4px;
+  }
+
+  .pg-platform-name {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--pg-ink);
+    line-height: 1.2;
+  }
+
+  .pg-platform-desc {
+    font-size: 0.94rem;
+    color: var(--pg-muted);
+    margin: 0 0 18px;
+    line-height: 1.45;
+  }
+
+  .pg-download-btn {
+    display: inline-block;
+    background: transparent !important;
+    padding: 0 !important;
+    border: none;
+    text-decoration: none;
+    transition: transform 0.22s ease, filter 0.22s ease;
+  }
+
+  .pg-download-btn:hover {
+    transform: scale(1.04);
+    filter: drop-shadow(0 6px 12px rgba(36, 30, 28, 0.16));
+  }
+
+  .pg-store-badge {
+    height: 46px;
+    width: auto;
+    display: block;
+  }
+
+  /* --- BOTTOM FEATURE STRIP --- */
+  .pg-app-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding-top: 32px;
+    border-top: 1px dashed rgba(36, 30, 28, 0.16);
+  }
+
+  .pg-highlight-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 253, 248, 0.75);
+    border: 1px solid rgba(36, 30, 28, 0.07);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+
+  .pg-highlight-dot {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(184, 40, 46, 0.1);
+    color: var(--pg-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pg-highlight-text strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--pg-ink);
+    margin-bottom: 2px;
+  }
+
+  .pg-highlight-text span {
+    font-size: 0.82rem;
+    color: var(--pg-muted);
+  }
+
+  /* --- RESPONSIVE --- */
+  @@media (max-width: 860px) {
+    .pg-app-cards {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .pg-app-highlights {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+  }
+
+  @@media (max-width: 480px) {
+    .pg-app-page {
+      padding: 48px 14px 68px;
+    }
+
+    .pg-app-card {
+      flex-direction: column;
+      text-align: center;
+      padding: 28px 22px;
+      gap: 18px;
+    }
+
+    .pg-card-content {
+      align-items: center;
+    }
+  }
+</style>
+
+<section class="pg-app-page" aria-label="Download PegasusPlus App">
+  <div class="pg-app-container">
+
+    <div class="pg-app-header">
+      <span class="pg-app-pill">Official Mobile App</span>
+      <h1 class="pg-app-title">Download <span>PegasusPlus</span></h1>
+      <p class="pg-app-subtitle">
+        Explore Pegasus books, activities, and child-friendly learning resources right from your phone. Choose your platform below to get started.
+      </p>
+    </div>
+
+    <div class="pg-app-cards">
+
+      <!-- Android Card -->
+      <div class="pg-app-card is-android">
+        <div class="pg-card-icon">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/d/d7/Android_robot.svg" alt="Android" class="pg-platform-logo" />
+        </div>
+        <div class="pg-card-content">
+          <span class="pg-platform-tag">Google Play</span>
+          <h2 class="pg-platform-name">Android App</h2>
+          <p class="pg-platform-desc">Available for Android 8.0 and above</p>
+
+          <a href="https://play.google.com/store/apps/details?id=com.bjain.plusapp"
+             class="pg-download-btn"
+             target="_blank"
+             rel="noopener noreferrer">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+                 alt="Get it on Google Play"
+                 class="pg-store-badge" />
+          </a>
+        </div>
+      </div>
+
+      <!-- iOS Card -->
+      <div class="pg-app-card is-ios">
+        <div class="pg-card-icon">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg" alt="Apple" class="pg-platform-logo" />
+        </div>
+        <div class="pg-card-content">
+          <span class="pg-platform-tag">App Store</span>
+          <h2 class="pg-platform-name">iOS App</h2>
+          <p class="pg-platform-desc">Available for iPhone and iOS devices</p>
+
+          <a href="https://apps.apple.com/bj/app/pegasus-plus/id6757601214"
+             class="pg-download-btn"
+             target="_blank"
+             rel="noopener noreferrer">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg"
+                 alt="Download on the App Store"
+                 class="pg-store-badge" />
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Compact Feature Strip -->
+    <div class="pg-app-highlights">
+      <div class="pg-highlight-item">
+        <div class="pg-highlight-dot" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="pg-highlight-text">
+          <strong>Curated Library</strong>
+          <span>Books &amp; activities by age group</span>
+        </div>
+      </div>
+
+      <div class="pg-highlight-item">
+        <div class="pg-highlight-dot" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </div>
+        <div class="pg-highlight-text">
+          <strong>Parent-Trusted</strong>
+          <span>Safe, thoughtful content for kids</span>
+        </div>
+      </div>
+
+      <div class="pg-highlight-item">
+        <div class="pg-highlight-dot" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="pg-highlight-text">
+          <strong>Quick Access</strong>
+          <span>Seamless experience on Android &amp; iOS</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
