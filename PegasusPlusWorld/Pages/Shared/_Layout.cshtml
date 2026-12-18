@@ -48,309 +48,202 @@
                 font-family: 'Nunito', sans-serif;
             }
 
-            /* ================= NORMAL (NON-FIXED) HEADER ================= */
-            .pegasus-header {
-                position: relative;
-                z-index: 1040;
-                background-color: #FFFFFF;
-                box-shadow: 0 4px 20px rgba(16, 47, 84, 0.06);
-            }
+      /* ================= FLOATING ROUNDED NAVBAR ================= */
+/* ================= WIDER FLOATING ROUNDED NAVBAR ================= */
+.pegasus-header {
+    position: relative;
+    z-index: 1040;
+    background-color: #FAF6F0;
+    padding: 0 12px;
+}
 
-            .pegasus-navbar {
-                background-color: #FFFFFF;
-                padding: 0.85rem 0;
-                border-bottom: 2px solid rgba(13, 148, 136, 0.15);
-            }
+.pegasus-navbar {
+    width: 100%;
+    max-width: 96%; /* Stretches the white bar wider across the screen */
+    margin: 0 auto;
+    background-color: #FFFFFF;
+    padding: 0.85rem 1.75rem 0.85rem 1.1rem;
+    border-radius: 0 0 24px 24px;
+    border-bottom: none;
+    box-shadow: 0 8px 26px rgba(31, 29, 28, 0.05);
+}
 
-            /* Larger Logo Positioned Cleanly at the Left Corner */
-            .pegasus-brand {
-                margin-right: 1rem;
-                padding: 0;
-            }
+.pegasus-navbar > .container-fluid {
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+}
 
-            .pegasus-logo {
-                height: 58px;
-                width: auto;
-                object-fit: contain;
-                transition: transform 0.2s ease;
-            }
+.pegasus-brand {
+    margin-right: 2rem;
+    padding: 0;
+    flex-shrink: 0;
+}
 
-                .pegasus-logo:hover {
-                    transform: scale(1.03);
-                }
+.pegasus-logo {
+    height: 46px;
+    width: auto;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+}
 
-            @@media (max-width: 1199.98px) {
-                .pegasus-logo {
-                    height: 48px;
-                }
-            }
+.pegasus-logo:hover {
+    transform: scale(1.03);
+}
 
-            /* Responsive Spacing Between Menu Items (fits all 9 items on 1 line) */
-            .pegasus-nav-list {
-                gap: 0.2rem;
-            }
+/* Even, wider gap between all navbar items */
+.pegasus-nav-list {
+    gap: 1.05rem;
+}
 
-            @@media (min-width: 1200px) {
-                .pegasus-nav-list {
-                    gap: 0.2rem;
-                }
-            }
+@@media (min-width: 1400px) {
+    .pegasus-navbar {
+        max-width: 97%;
+        padding: 0.9rem 2rem 0.9rem 1.25rem;
+    }
 
-            @@media (min-width: 1400px) {
-                .pegasus-brand {
-                    margin-right: 1.5rem;
-                }
+    .pegasus-brand {
+        margin-right: 2.5rem;
+    }
 
-                .pegasus-nav-list {
-                    gap: 0.55rem;
-                }
-            }
+    .pegasus-nav-list {
+        gap: 1.45rem;
+    }
+}
 
-            /* Top-Level Nav Links with Hover Fill & Animated Underline */
-            .pegasus-nav-link {
-                position: relative;
-                display: inline-flex;
-                align-items: center;
-                gap: 0.28rem;
-                color: var(--pegasus-navy) !important;
-                font-weight: 600;
-                font-size: 0.86rem;
-                padding: 0.48rem 0.58rem !important;
-                border-radius: 10px;
-                white-space: nowrap;
-                transition: color 0.2s ease, background-color 0.2s ease;
-            }
+.pegasus-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    color: #1A1A1A !important;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.88rem;
+    padding: 0.5rem 0.5rem !important;
+    border-radius: 6px;
+    white-space: nowrap;
+    background-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: color 0.2s ease;
+}
 
-            @@media (min-width: 1400px) {
-                .pegasus-nav-link {
-                    font-size: 0.92rem;
-                    padding: 0.52rem 0.72rem !important;
-                }
-            }
+@@media (min-width: 1400px) {
+    .pegasus-nav-link {
+        font-size: 0.92rem;
+        padding: 0.5rem 0.6rem !important;
+    }
+}
 
-            .pegasus-nav-link::after {
-                content: "";
-                position: absolute;
-                left: 0.6rem;
-                right: 0.6rem;
-                bottom: 3px;
-                height: 2.5px;
-                background: linear-gradient(90deg, var(--pegasus-teal), var(--pegasus-amber));
-                border-radius: 2px;
-                transform: scaleX(0);
-                transform-origin: center;
-                transition: transform 0.22s ease;
-            }
+/* ================= SIMPLE, PLAIN NORMAL DROPDOWNS ================= */
+.pegasus-dropdown,
+.pegasus-dropdown-wide {
+    background-color: #FFFFFF !important;
+    border: 1px solid #EBEBEB;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+    padding: 0.45rem;
+    min-width: 210px !important;
+    margin-top: 0.5rem !important;
+    animation: none;
+}
 
-            .pegasus-nav-link:hover,
-            .pegasus-nav-link:focus,
-            .pegasus-nav-link.active,
-            .nav-item.dropdown:hover > .pegasus-nav-link,
-            .nav-item.dropdown.show > .pegasus-nav-link {
-                color: var(--pegasus-teal) !important;
-                background-color: var(--pegasus-teal-soft);
-            }
+/* Hover bridge so moving cursor to dropdown stays smooth */
+.pegasus-dropdown::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+}
 
-                .pegasus-nav-link:hover::after,
-                .pegasus-nav-link.active::after,
-                .nav-item.dropdown:hover > .pegasus-nav-link::after,
-                .nav-item.dropdown.show > .pegasus-nav-link::after {
-                    transform: scaleX(1);
-                }
+.dd-grid-2 {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
 
-            .nav-chevron {
-                font-size: 0.7rem;
-                transition: transform 0.22s ease;
-            }
+/* Hide fancy headers, icon boxes, subtitles & arrows for a clean normal dropdown */
+.dd-section-label,
+.dd-icon,
+.dd-text small,
+.dd-arrow {
+    display: none !important;
+}
 
-            .nav-item.dropdown:hover .nav-chevron,
-            .nav-item.dropdown.show .nav-chevron,
-            .pegasus-nav-link[aria-expanded="true"] .nav-chevron {
-                transform: rotate(180deg);
-            }
+.pegasus-dd-item {
+    display: block;
+    padding: 0.5rem 0.85rem;
+    border-radius: 6px;
+    text-decoration: none;
+    background-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
 
-            /* ================= UPGRADED RICH DROPDOWNS ================= */
-            .pegasus-dropdown {
-                border: 1px solid rgba(27, 75, 130, 0.09);
-                border-radius: 16px;
-                background-color: #FFFFFF;
-                box-shadow: 0 20px 45px rgba(16, 47, 84, 0.14), 0 4px 12px rgba(16, 47, 84, 0.05);
-                padding: 0.65rem;
-                min-width: 280px;
-                margin-top: 0.65rem !important;
-                animation: dropdownPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            }
+.pegasus-dd-item .dd-text strong {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #222222;
+}
 
-                /* Invisible hover bridge so moving mouse down never closes menu */
-                .pegasus-dropdown::before {
-                    content: "";
-                    position: absolute;
-                    top: -14px;
-                    left: 0;
-                    right: 0;
-                    height: 14px;
-                }
+.pegasus-dd-item:hover,
+.pegasus-dd-item:focus {
+    background-color: #F6F6F6 !important;
+    transform: none;
+}
 
-            .pegasus-dropdown-wide {
-                min-width: 470px;
-            }
+.pegasus-dd-item:hover .dd-text strong,
+.pegasus-dd-item:focus .dd-text strong {
+    color: #A61C22;
+}
 
-            .dd-grid-2 {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 0.35rem;
-            }
+/* Solid Black CTA Button */
+.btn-pegasus-plus {
+    background: #000000 !important;
+    color: #FFFFFF !important;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.84rem;
+    border: none;
+    border-radius: 6px !important;
+    box-shadow: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
 
-            @@keyframes dropdownPop {
-                from {
-                    opacity: 0;
-                    transform: translateY(8px) scale(0.98);
-                }
+.btn-pegasus-plus:hover {
+    background: #A61C22 !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(166, 28, 34, 0.25);
+}
 
-                to {
-                    opacity: 1;
-                    transform: translateY(0) scale(1);
-                }
-            }
+@@media (max-width: 1199.98px) {
+    .pegasus-header {
+        padding: 0 10px;
+    }
 
-            .dd-section-label {
-                font-family: 'Nunito', sans-serif;
-                font-size: 0.72rem;
-                font-weight: 800;
-                text-transform: uppercase;
-                letter-spacing: 0.8px;
-                color: var(--pegasus-muted);
-                padding: 0.25rem 0.65rem 0.45rem;
-            }
+    .pegasus-navbar {
+        padding: 0.7rem 1rem;
+        border-radius: 0 0 16px 16px;
+    }
 
-            .pegasus-dd-item {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                padding: 0.6rem 0.7rem;
-                border-radius: 12px;
-                text-decoration: none;
-                transition: background-color 0.18s ease, transform 0.18s ease;
-                white-space: normal;
-            }
+    .pegasus-logo {
+        height: 40px;
+    }
 
-                .pegasus-dd-item:hover,
-                .pegasus-dd-item:focus {
-                    background-color: var(--pegasus-soft-blue);
-                    transform: translateX(3px);
-                }
-
-            .dd-icon {
-                width: 38px;
-                height: 38px;
-                min-width: 38px;
-                border-radius: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1.05rem;
-                transition: all 0.2s ease;
-            }
-
-            .dd-blue {
-                background-color: #DBEAFE;
-                color: var(--pegasus-navy);
-            }
-
-            .dd-teal {
-                background-color: #CCFBF1;
-                color: var(--pegasus-teal);
-            }
-
-            .dd-amber {
-                background-color: #FEF3C7;
-                color: #D97706;
-            }
-
-            .dd-purple {
-                background-color: #EDE9FE;
-                color: #6D28D9;
-            }
-
-            .dd-rose {
-                background-color: #FFE4E6;
-                color: #BE123C;
-            }
-
-            .pegasus-dd-item:hover .dd-blue {
-                background-color: var(--pegasus-navy);
-                color: #FFFFFF;
-            }
-
-            .pegasus-dd-item:hover .dd-teal {
-                background-color: var(--pegasus-teal);
-                color: #FFFFFF;
-            }
-
-            .pegasus-dd-item:hover .dd-amber {
-                background-color: var(--pegasus-amber);
-                color: #FFFFFF;
-            }
-
-            .pegasus-dd-item:hover .dd-purple {
-                background-color: #6D28D9;
-                color: #FFFFFF;
-            }
-
-            .pegasus-dd-item:hover .dd-rose {
-                background-color: #BE123C;
-                color: #FFFFFF;
-            }
-
-            .dd-text {
-                display: flex;
-                flex-direction: column;
-                line-height: 1.25;
-            }
-
-                .dd-text strong {
-                    font-size: 0.9rem;
-                    font-weight: 600;
-                    color: var(--pegasus-navy);
-                }
-
-                .dd-text small {
-                    font-size: 0.76rem;
-                    color: var(--pegasus-muted);
-                    margin-top: 2px;
-                }
-
-            .dd-arrow {
-                margin-left: auto;
-                font-size: 0.85rem;
-                color: var(--pegasus-teal);
-                opacity: 0;
-                transform: translateX(-6px);
-                transition: all 0.2s ease;
-            }
-
-            .pegasus-dd-item:hover .dd-arrow {
-                opacity: 1;
-                transform: translateX(0);
-            }
-
-            /* Mobile dropdown adjustments */
-            @@media (max-width: 1199.98px) {
-                .pegasus-dropdown,
-                .pegasus-dropdown-wide {
-                    min-width: 100%;
-                    box-shadow: none;
-                    border: 1px solid rgba(27, 75, 130, 0.08);
-                    background-color: #F8FAFC;
-                    margin-top: 0.25rem !important;
-                    margin-bottom: 0.5rem;
-                }
-
-                .dd-grid-2 {
-                    grid-template-columns: 1fr;
-                }
-            }
-
+    .pegasus-dropdown,
+    .pegasus-dropdown-wide {
+        min-width: 100% !important;
+        box-shadow: none;
+        border: 1px solid #EFEFEF;
+        background-color: #FAFAFA !important;
+        margin-top: 0.25rem !important;
+        margin-bottom: 0.4rem;
+    }
+}
             /* Pegasus Plus CTA Button */
             .btn-pegasus-plus {
                 background: linear-gradient(135deg, var(--pegasus-amber), var(--pegasus-coral));

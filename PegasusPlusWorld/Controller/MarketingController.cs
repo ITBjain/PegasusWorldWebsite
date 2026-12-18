@@ -64,14 +64,32 @@ namespace PegasusPlusWorld.Controllers
         // Proxies: /Marketing/GetAssetFile?seriesId=...&titleId=...&category=...
         [HttpGet("/Marketing/GetAssetFile")]
         [AllowAnonymous]
-        // REPLACE WITH THIS:
         [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
-        public async Task<IActionResult> GetAssetFile(int seriesId, int? titleId, string category, CancellationToken ct)
+        public async Task<IActionResult> GetAssetFile(int seriesId, int? titleId, string category, int? w, CancellationToken ct)
         {
             var client = _httpClientFactory.CreateClient("PemsClient");
             var query = $"/Marketing/GetAssetFile?seriesId={seriesId}" +
                         (titleId.HasValue ? $"&titleId={titleId.Value}" : "") +
-                        $"&category={Uri.EscapeDataString(category ?? string.Empty)}";
+                        $"&category={Uri.EscapeDataString(category ?? string.Empty)}" +
+                        (w.HasValue ? $"&w={w.Value}" : "");
+
+            if (w.HasValue)
+                Response.Headers["Cache-Control"] = "public, max-age=31536000, immutable";
+
+            return await ProxyStreamAsync(client, query, ct);
+        }
+
+        // Proxies: /Marketing/GetBrandLogo?brandId=...
+        [HttpGet("/Marketing/GetBrandLogo")]
+        [AllowAnonymous]
+        [ResponseCache(Duration = 86400, Location = ResponseCacheLocation.Any)]
+        public async Task<IActionResult> GetBrandLogo(int brandId, CancellationToken ct)
+        {
+            if (brandId <= 0)
+                return BadRequest();
+
+            var client = _httpClientFactory.CreateClient("PemsClient");
+            var query = $"/Marketing/GetBrandLogo?brandId={brandId}";
 
             return await ProxyStreamAsync(client, query, ct);
         }
@@ -90,7 +108,7 @@ namespace PegasusPlusWorld.Controllers
         // Proxies any static/other PEMS image path over HTTPS: /Marketing/ProxyMedia?path=/uploads/...
         [HttpGet("/Marketing/ProxyMedia")]
         [AllowAnonymous]
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "path" })]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
         public async Task<IActionResult> ProxyMedia([FromQuery] string path, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(path) || !path.StartsWith("/") || path.StartsWith("//"))
@@ -102,6 +120,7 @@ namespace PegasusPlusWorld.Controllers
 
         private static void RewritePemsUrls(SeriesMarketingViewModel vm, Uri? pemsBaseUri)
         {
+            vm.BrandLogoUrl = ToProxyUrl(vm.BrandLogoUrl, pemsBaseUri);
             vm.TitlesInSeriesImageUrl = ToProxyUrl(vm.TitlesInSeriesImageUrl, pemsBaseUri);
 
             if (!vm.IsSeriesTrailerYouTube)
@@ -144,40 +163,36 @@ namespace PegasusPlusWorld.Controllers
 
             var cleaned = rawUrl.Trim().Replace('\\', '/');
 
-            // Case 1: Absolute URL (e.g., http://192.168.0.88:8080/Marketing/GetAssetFile?... or http://pems.../uploads/...)
+            static bool IsDirectProxyRoute(string p) =>
+                p.StartsWith("/Marketing/GetAssetFile", StringComparison.OrdinalIgnoreCase) ||
+                p.StartsWith("/Marketing/GetCreativeMedia", StringComparison.OrdinalIgnoreCase) ||
+                p.StartsWith("/Marketing/GetBrandLogo", StringComparison.OrdinalIgnoreCase);
+
+            // Case 1: Absolute URL
             if (Uri.TryCreate(cleaned, UriKind.Absolute, out var uri))
             {
                 var isPemsHost = pemsBaseUri != null &&
                                  string.Equals(uri.Host, pemsBaseUri.Host, StringComparison.OrdinalIgnoreCase) &&
                                  uri.Port == pemsBaseUri.Port;
 
-                // Rewrite if it points to PEMS or uses plain HTTP
                 if (isPemsHost || uri.Scheme == Uri.UriSchemeHttp)
                 {
                     var pathAndQuery = uri.PathAndQuery;
-                    if (pathAndQuery.StartsWith("/Marketing/GetAssetFile", StringComparison.OrdinalIgnoreCase) ||
-                        pathAndQuery.StartsWith("/Marketing/GetCreativeMedia", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return pathAndQuery;
-                    }
-
-                    return $"/Marketing/ProxyMedia?path={Uri.EscapeDataString(pathAndQuery)}";
+                    return IsDirectProxyRoute(pathAndQuery)
+                        ? pathAndQuery
+                        : $"/Marketing/ProxyMedia?path={Uri.EscapeDataString(pathAndQuery)}";
                 }
 
-                return cleaned; // External HTTPS URL (e.g., CDN/Shopify) — keep as-is
-            }
-
-            // Case 2: Relative path from PEMS (e.g., /Marketing/GetAssetFile?... or /uploads/cover.jpg)
-            if (!cleaned.StartsWith("/"))
-                cleaned = "/" + cleaned;
-
-            if (cleaned.StartsWith("/Marketing/GetAssetFile", StringComparison.OrdinalIgnoreCase) ||
-                cleaned.StartsWith("/Marketing/GetCreativeMedia", StringComparison.OrdinalIgnoreCase))
-            {
                 return cleaned;
             }
 
-            return $"/Marketing/ProxyMedia?path={Uri.EscapeDataString(cleaned)}";
+            // Case 2: Relative path from PEMS
+            if (!cleaned.StartsWith("/"))
+                cleaned = "/" + cleaned;
+
+            return IsDirectProxyRoute(cleaned)
+                ? cleaned
+                : $"/Marketing/ProxyMedia?path={Uri.EscapeDataString(cleaned)}";
         }
 
         private async Task<IActionResult> ProxyStreamAsync(HttpClient client, string relativeUrl, CancellationToken ct)
@@ -318,7 +333,7 @@ namespace PegasusPlusWorld.Controllers
         // URL: /Marketing/GetSeriesOverviewImage?bcNo=SER%2F2627%2F0366
         [HttpGet("/Marketing/GetSeriesOverviewImage")]
         [AllowAnonymous]
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "bcNo" })]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
         public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(bcNo))

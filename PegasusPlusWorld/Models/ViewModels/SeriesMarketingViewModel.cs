@@ -30,6 +30,8 @@ namespace PegasusPlusWorld.Models.ViewModels
         public List<string> CustomerProfiles { get; set; } = new();
         public List<string> Keywords { get; set; } = new();
 
+        public string? BrandLogoUrl { get; set; }
+
         // Series Marketing Content
         public string? FiftyCharHook { get; set; }
         public string? OneLineDescription { get; set; }
