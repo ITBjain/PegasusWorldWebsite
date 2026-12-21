@@ -3,7 +3,49 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PegasusPlusWorld</title>
+    @{
+        var pageTitle = ViewData["Title"]?.ToString();
+        var fullTitle = string.IsNullOrWhiteSpace(pageTitle) || pageTitle == "Home"
+            ? "Pegasus World - Children's Books, Games & Learning"
+            : $"{pageTitle} - Pegasus World";
+    }
+    <title>@fullTitle</title>
+    <meta name="description" content="Welcome to Pegasus World (a BJain Enterprise). Discover engaging children's books, puzzles, games, and creative learning experiences." />
+
+    <!-- Favicon (shows in browser tab & Google Search results) -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Site Name / Social Preview -->
+    <meta property="og:site_name" content="Pegasus World" />
+    <meta property="og:title" content="@fullTitle" />
+    <meta property="og:image" content="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Pegasus_Logo.png?v=1785925685" />
+
+    <!-- Google Search Site Name & Organization Logo Schema (Home page only) -->
+    @if (Context.Request.Path == "/" || Context.Request.Path.Equals("/Index", StringComparison.OrdinalIgnoreCase))
+    {
+        <script type="application/ld+json">
+        {
+            "@@context": "https://schema.org",
+            "@@graph": [
+                {
+                    "@@type": "WebSite",
+                    "name": "Pegasus World",
+                    "alternateName": "PegasusPlusWorld",
+                    "url": "https://www.pegasusworld.com/"
+                },
+                {
+                    "@@type": "Organization",
+                    "name": "Pegasus World",
+                    "url": "https://www.pegasusworld.com/",
+                    "logo": "https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Pegasus_Logo.png?v=1785925685"
+                }
+            ]
+        }
+        </script>
+    }
+
     <script type="importmap"></script>
 
     <!-- Bootstrap CSS & Icons -->
@@ -17,7 +59,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
 
     <!-- Shared Layout CSS (Navbar, Dropdowns, Footer) -->
-   <style>
+    <style>
     :root {
         --pegasus-navy: #1B4B82;
         --pegasus-navy-dark: #102F54;
@@ -123,54 +165,83 @@
     transition: transform 0.2s ease;
 }
 
-   /* ================= STANDARD LAPTOPS (1360px+) ================= */
+  /* ================= STANDARD LAPTOPS (1360px – 1535px) ================= */
 @@media (min-width: 1360px) {
     .pegasus-navbar {
+        padding: 0.7rem 0.9rem;
+    }
+
+    .pegasus-logo {
+        height: 36px;
+    }
+
+    .pegasus-brand {
+        margin-right: 0.5rem;
+    }
+
+    .pegasus-nav-list {
+        gap: 0.22rem;
+    }
+
+    .pegasus-nav-link {
+        font-size: 0.76rem;
+        padding: 0.44rem 0.3rem !important;
+    }
+}
+
+  /* ================= FHD LAPTOPS AT 125% SCALING (1536px – 1719px) ================= */
+@@media (min-width: 1536px) {
+    .pegasus-navbar {
+        max-width: 98.5%;
         padding: 0.75rem 1.1rem;
     }
 
     .pegasus-logo {
-        height: 38px;
+        height: 40px;
     }
 
     .pegasus-brand {
-        margin-right: 0.65rem;
+        margin-right: 0.7rem;
     }
 
     .pegasus-nav-list {
-        gap: 0.3rem;
+        gap: 0.4rem;
     }
 
     .pegasus-nav-link {
-        font-size: 0.79rem;
-        padding: 0.45rem 0.36rem !important;
+        font-size: 0.82rem;
+        padding: 0.46rem 0.38rem !important;
+    }
+
+    .nav-chevron {
+        font-size: 0.62rem;
     }
 }
 
-    /* ================= LARGE DESKTOPS (1536px+) ================= */
-    @@media (min-width: 1536px) {
-        .pegasus-navbar {
-            max-width: 97%;
-            padding: 0.9rem 1.75rem 0.9rem 1.25rem;
-        }
-
-        .pegasus-logo {
-            height: 46px;
-        }
-
-        .pegasus-brand {
-            margin-right: 1.5rem;
-        }
-
-        .pegasus-nav-list {
-            gap: 0.95rem;
-        }
-
-        .pegasus-nav-link {
-            font-size: 0.9rem;
-            padding: 0.5rem 0.55rem !important;
-        }
+/* ================= LARGE DESKTOP MONITORS (1720px+) ================= */
+@@media (min-width: 1720px) {
+    .pegasus-navbar {
+        max-width: 97%;
+        padding: 0.9rem 1.5rem 0.9rem 1.25rem;
     }
+
+    .pegasus-logo {
+        height: 46px;
+    }
+
+    .pegasus-brand {
+        margin-right: 1.25rem;
+    }
+
+    .pegasus-nav-list {
+        gap: 0.7rem;
+    }
+
+    .pegasus-nav-link {
+        font-size: 0.88rem;
+        padding: 0.5rem 0.48rem !important;
+    }
+}
 
    /* ================= TATA-STYLE SMOOTH DROPDOWNS (MATCHING YOUR NAVBAR) ================= */
     /* Animated bottom underline on hover / open */
@@ -369,10 +440,24 @@
     color: #FFFFFF !important;
 }
 
+@@media (min-width: 1360px) {
+    .btn-pegasus-plus {
+        font-size: 0.76rem;
+        padding: 0.44rem 0.9rem;
+    }
+}
+
 @@media (min-width: 1536px) {
     .btn-pegasus-plus {
+        font-size: 0.82rem;
+        padding: 0.46rem 1rem;
+    }
+}
+
+@@media (min-width: 1720px) {
+    .btn-pegasus-plus {
         font-size: 0.88rem;
-        padding: 0.52rem 1.25rem;
+        padding: 0.52rem 1.2rem;
     }
 }
 
