@@ -48,103 +48,104 @@
         font-family: 'Nunito', sans-serif;
     }
 
-    /* ================= RESPONSIVE FLOATING NAVBAR ================= */
-    .pegasus-header {
-        position: relative;
-        z-index: 1040;
-        background-color: #FAF6F0;
-        padding: 0 10px;
-    }
+   /* ================= RESPONSIVE FLOATING NAVBAR ================= */
+.pegasus-header {
+    position: relative;
+    z-index: 1040;
+    background-color: #FAF6F0;
+    padding: 0 6px;
+}
 
+.pegasus-navbar {
+    width: 100%;
+    max-width: 99%;
+    margin: 0 auto;
+    background-color: #FFFFFF;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0 0 22px 22px;
+    border-bottom: none;
+    box-shadow: 0 8px 26px rgba(31, 29, 28, 0.05);
+}
+
+.pegasus-navbar > .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 0.25rem;
+    flex-wrap: nowrap;
+}
+
+.pegasus-brand {
+    margin-right: 0.35rem;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.pegasus-logo {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+}
+
+.pegasus-logo:hover {
+    transform: scale(1.03);
+}
+
+.pegasus-nav-list {
+    gap: 0.08rem;
+}
+
+.pegasus-nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    color: #1A1A1A !important;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 0.71rem;
+    padding: 0.42rem 0.24rem !important;
+    border-radius: 6px;
+    white-space: nowrap;
+    background-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: color 0.2s ease;
+}
+
+.pegasus-nav-link:hover,
+.pegasus-nav-link.active {
+    color: #A61C22 !important;
+}
+
+.nav-chevron {
+    font-size: 0.6rem;
+    transition: transform 0.2s ease;
+}
+
+   /* ================= STANDARD LAPTOPS (1360px+) ================= */
+@@media (min-width: 1360px) {
     .pegasus-navbar {
-        width: 100%;
-        max-width: 98%;
-        margin: 0 auto;
-        background-color: #FFFFFF;
-        padding: 0.7rem 1rem;
-        border-radius: 0 0 22px 22px;
-        border-bottom: none;
-        box-shadow: 0 8px 26px rgba(31, 29, 28, 0.05);
-    }
-
-    .pegasus-navbar > .container-fluid {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        gap: 0.5rem;
-    }
-
-    .pegasus-brand {
-        margin-right: 0.5rem;
-        padding: 0;
-        flex-shrink: 0;
+        padding: 0.75rem 1.1rem;
     }
 
     .pegasus-logo {
-        height: 36px;
-        width: auto;
-        object-fit: contain;
-        transition: transform 0.2s ease;
+        height: 38px;
     }
 
-    .pegasus-logo:hover {
-        transform: scale(1.03);
+    .pegasus-brand {
+        margin-right: 0.65rem;
     }
 
     .pegasus-nav-list {
-        gap: 0.18rem;
+        gap: 0.3rem;
     }
 
     .pegasus-nav-link {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.2rem;
-        color: #1A1A1A !important;
-        font-family: 'Inter', sans-serif;
-        font-weight: 500;
-        font-size: 0.76rem;
-        padding: 0.45rem 0.32rem !important;
-        border-radius: 6px;
-        white-space: nowrap;
-        background-color: transparent !important;
-        outline: none !important;
-        box-shadow: none !important;
-        transition: color 0.2s ease;
+        font-size: 0.79rem;
+        padding: 0.45rem 0.36rem !important;
     }
-
-    .pegasus-nav-link:hover,
-    .pegasus-nav-link.active {
-        color: #A61C22 !important;
-    }
-
-    .nav-chevron {
-        font-size: 0.65rem;
-        transition: transform 0.2s ease;
-    }
-
-    /* ================= STANDARD LAPTOPS (1360px+) ================= */
-    @@media (min-width: 1360px) {
-        .pegasus-navbar {
-            padding: 0.8rem 1.25rem;
-        }
-
-        .pegasus-logo {
-            height: 40px;
-        }
-
-        .pegasus-brand {
-            margin-right: 0.85rem;
-        }
-
-        .pegasus-nav-list {
-            gap: 0.42rem;
-        }
-
-        .pegasus-nav-link {
-            font-size: 0.82rem;
-            padding: 0.45rem 0.42rem !important;
-        }
-    }
+}
 
     /* ================= LARGE DESKTOPS (1536px+) ================= */
     @@media (min-width: 1536px) {
@@ -350,9 +351,9 @@
     color: #FFFFFF !important;
     font-family: 'Inter', sans-serif;
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     letter-spacing: 0.01em;
-    padding: 0.48rem 1.05rem;
+    padding: 0.42rem 0.75rem;
     border: 1.5px solid #A61C22;
     border-radius: 8px;
     box-shadow: none;
@@ -531,6 +532,16 @@
     <ul class="dropdown-menu pegasus-dropdown" aria-labelledby="navAboutUs">
         <li><div class="dd-section-label">About Pegasus</div></li>
         <li>
+            <a class="dropdown-item pegasus-dd-item" asp-page="/AboutUs">
+                <span class="dd-icon dd-blue"><i class="bi bi-info-circle"></i></span>
+                <span class="dd-text">
+                    <strong>About Us</strong>
+                    <small>Overview of Pegasus World</small>
+                </span>
+                <i class="bi bi-arrow-right dd-arrow"></i>
+            </a>
+        </li>
+        <li>
             <a class="dropdown-item pegasus-dd-item" href="/OurStory">
                 <span class="dd-icon dd-amber"><i class="bi bi-book-half"></i></span>
                 <span class="dd-text">
@@ -612,16 +623,16 @@
                                 Portfolio <i class="bi bi-chevron-down nav-chevron"></i>
                             </a>
                             <ul class="dropdown-menu pegasus-dropdown" aria-labelledby="navPortfolio">
-                                <li>
-                                    <a class="dropdown-item pegasus-dd-item" href="/Portfolio/Brands">
-                                        <span class="dd-icon dd-teal"><i class="bi bi-bookmarks"></i></span>
-                                        <span class="dd-text">
-                                            <strong>Brands</strong>
-                                            <small>Our learning &amp; well-being imprints</small>
-                                        </span>
-                                        <i class="bi bi-arrow-right dd-arrow"></i>
-                                    </a>
-                                </li>
+                               <li>
+    <a class="dropdown-item pegasus-dd-item" href="/#portfolio">
+        <span class="dd-icon dd-teal"><i class="bi bi-bookmarks"></i></span>
+        <span class="dd-text">
+            <strong>Brands</strong>
+            <small>Our learning &amp; well-being imprints</small>
+        </span>
+        <i class="bi bi-arrow-right dd-arrow"></i>
+    </a>
+</li>
                                 <li>
                                     <a class="dropdown-item pegasus-dd-item" href="/Portfolio/Divisions">
                                         <span class="dd-icon dd-blue"><i class="bi bi-grid-1x2"></i></span>
@@ -635,35 +646,12 @@
                             </ul>
                         </li>
 
-                        <!-- 4. Series (NEW Navbar Item) -->
-                        <li class="nav-item dropdown">
-                            <a class="nav-link pegasus-nav-link" href="#" id="navSeries" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Series <i class="bi bi-chevron-down nav-chevron"></i>
-                            </a>
-                            <ul class="dropdown-menu pegasus-dropdown" aria-labelledby="navSeries">
-                                <li><div class="dd-section-label">Trade Catalogue</div></li>
-                                <li>
-                                    <a class="dropdown-item pegasus-dd-item" href="/Marketing/SeriesMarketing?bcNo=SER%2F2627%2F0361">
-                                        <span class="dd-icon dd-purple"><i class="bi bi-collection-play"></i></span>
-                                        <span class="dd-text">
-                                            <strong>Series Catalogue</strong>
-                                            <small>Explore titles, specs &amp; assets</small>
-                                        </span>
-                                        <i class="bi bi-arrow-right dd-arrow"></i>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item pegasus-dd-item" href="/Series">
-                                        <span class="dd-icon dd-rose"><i class="bi bi-journals"></i></span>
-                                        <span class="dd-text">
-                                            <strong>All Series</strong>
-                                            <small>Browse complete series directory</small>
-                                        </span>
-                                        <i class="bi bi-arrow-right dd-arrow"></i>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
+                   <!-- 4. Series -->
+<li class="nav-item">
+    <a class="nav-link pegasus-nav-link" href="/Series">
+        Series
+    </a>
+</li>
 
                         <!-- 5. Events & Milestones -->
                         <li class="nav-item dropdown">

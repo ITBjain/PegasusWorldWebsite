@@ -59,7 +59,12 @@ namespace PegasusPlusWorld.Controllers
             {
                 return StatusCode(StatusCodes.Status504GatewayTimeout, "PEMS server timed out.");
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return new EmptyResult();
+            }
         }
+        
 
         // Proxies: /Marketing/GetAssetFile?seriesId=...&titleId=...&category=...
         [HttpGet("/Marketing/GetAssetFile")]
@@ -218,6 +223,10 @@ namespace PegasusPlusWorld.Controllers
                 Console.WriteLine($"[IMG PROXY ERROR] Timeout for {relativeUrl}: {ex.Message}");
                 return StatusCode(StatusCodes.Status504GatewayTimeout);
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return new EmptyResult();
+            }
 
             var contentType = resp.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
             var finalUri = resp.RequestMessage?.RequestUri?.ToString();
@@ -282,6 +291,7 @@ namespace PegasusPlusWorld.Controllers
                     vm.ErrorMessage = $"Unable to load series list from PEMS (HTTP {(int)response.StatusCode}).";
                     return View("~/Pages/AllSeries.cshtml", vm);
                 }
+                
 
                 var rawJson = await response.Content.ReadAsStringAsync(ct);
 
@@ -324,7 +334,10 @@ namespace PegasusPlusWorld.Controllers
             {
                 vm.ErrorMessage = "PEMS server timed out while loading series.";
             }
-
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return new EmptyResult();
+            }
             return View("~/Pages/AllSeries.cshtml", vm);
         }
 
@@ -332,39 +345,40 @@ namespace PegasusPlusWorld.Controllers
         // Returns ONLY the Series Overview image (TitlesInSeriesImageUrl) for a series card
         // URL: /Marketing/GetSeriesOverviewImage?bcNo=SER%2F2627%2F0366
         [HttpGet("/Marketing/GetSeriesOverviewImage")]
-        [AllowAnonymous]
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
-        public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, CancellationToken ct)
-        {
-            if (string.IsNullOrWhiteSpace(bcNo))
-                return NotFound();
-
-            var client = _httpClientFactory.CreateClient("PemsClient");
-            var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
-
-            try
+            [AllowAnonymous]
+            [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+            public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, CancellationToken ct)
             {
-                using var response = await client.GetAsync(url, ct);
-                if (!response.IsSuccessStatusCode)
+                if (string.IsNullOrWhiteSpace(bcNo))
                     return NotFound();
 
-                await using var stream = await response.Content.ReadAsStreamAsync(ct);
-                var vm = await JsonSerializer.DeserializeAsync<SeriesMarketingViewModel>(stream, _jsonOptions, ct);
+                var client = _httpClientFactory.CreateClient("PemsClient");
+                var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
 
-                if (vm == null || string.IsNullOrWhiteSpace(vm.TitlesInSeriesImageUrl))
+                try
+                {
+                    using var response = await client.GetAsync(url, ct);
+                    if (!response.IsSuccessStatusCode)
+                        return NotFound();
+
+                    await using var stream = await response.Content.ReadAsStreamAsync(ct);
+                    var vm = await JsonSerializer.DeserializeAsync<SeriesMarketingViewModel>(stream, _jsonOptions, ct);
+
+                    if (vm == null || string.IsNullOrWhiteSpace(vm.TitlesInSeriesImageUrl))
+                        return NotFound();
+
+                    var proxyUrl = ToProxyUrl(vm.TitlesInSeriesImageUrl, client.BaseAddress);
+                    if (string.IsNullOrWhiteSpace(proxyUrl))
+                        return NotFound();
+
+                    return Redirect(proxyUrl);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[SERIES OVERVIEW IMG ERROR] bcNo={bcNo}: {ex.Message}");
                     return NotFound();
-
-                var proxyUrl = ToProxyUrl(vm.TitlesInSeriesImageUrl, client.BaseAddress);
-                if (string.IsNullOrWhiteSpace(proxyUrl))
-                    return NotFound();
-
-                return Redirect(proxyUrl);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[SERIES OVERVIEW IMG ERROR] bcNo={bcNo}: {ex.Message}");
-                return NotFound();
+                }
             }
         }
     }
-}
+
