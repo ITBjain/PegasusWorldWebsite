@@ -23,106 +23,137 @@
             --pg-muted: #5A5451;
         }
 
-        /* ================= 1. HERO BANNER (BIG, FULL-WIDTH, UNCROPPED) ================= */
-        .pg-hero-banner-section {
-            position: relative;
-            width: 100%;
-            background-color: #FAF6F0;
-            overflow: hidden;
-        }
+       /* ================= 1. HERO BANNER (RESPONSIVE DESKTOP + MOBILE) ================= */
+.pg-hero-banner-section {
+    position: relative;
+    width: 100%;
+    background-color: #FAF6F0;
+    overflow: hidden;
+}
 
-        .pg-hero-banner-wrap {
-            width: 100%;
-            max-width: 100%;
-            margin: 0;
-        }
+.pg-hero-banner-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
 
-        .pg-hero-banner-img {
-            display: block;
-            width: 100%;
-            height: auto;
-            min-height: 560px;
-            object-fit: cover;
-            object-position: center;
-        }
+.pg-hero-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 560px;
+    object-fit: cover;
+    object-position: center;
+}
 
-        /* ================= 2. STATS STRIP (WIDER GAP & PADDING) ================= */
-        .pg-stats-strip {
-            background-color: #FFFFFF;
-            padding: 3rem 2.5rem;
-            position: relative;
-            z-index: 2;
-        }
+/* Tablet */
+@@media (max-width: 1199.98px) {
+    .pg-hero-banner-img {
+        min-height: 0;
+        height: auto;
+        object-fit: contain;
+    }
+}
 
-        .pg-stats-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 2.5rem 8.5rem;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 2rem;
-        }
+/* Mobile */
+@@media (max-width: 767.98px) {
+    .pg-hero-banner-img {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        object-fit: contain;
+        object-position: center;
+    }
+}
 
-        .pg-stat-box {
-            flex: 0 1 auto;
-            padding: 1rem 1.75rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
+        /* ================= 2. STATS STRIP (DESKTOP FLEX + MOBILE 2x2 GRID) ================= */
+.pg-stats-strip {
+    background-color: #FFFFFF;
+    padding: 3rem 2.5rem;
+    position: relative;
+    z-index: 2;
+}
 
-        .pg-stat-value {
-            font-family: 'Alegreya Sans', sans-serif;
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: #A8161C;
-            line-height: 1.1;
-            margin-bottom: 0.2rem;
-        }
+.pg-stats-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5rem 8.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
 
-        .pg-stat-label {
-            font-family: 'Alegreya Sans', sans-serif;
-            font-size: 1.85rem;
-            font-weight: 500;
-            color: #A8161C;
-            line-height: 1.15;
-            letter-spacing: -0.01em;
-        }
+.pg-stat-box {
+    flex: 0 1 auto;
+    padding: 1rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
 
-        @@media (max-width: 1199.98px) {
-            .pg-stats-grid {
-                gap: 2.25rem 5rem;
-            }
-        }
+.pg-stat-value {
+    font-family: 'Alegreya Sans', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #A8161C;
+    line-height: 1.1;
+    margin-bottom: 0.2rem;
+}
 
-        @@media (max-width: 767.98px) {
-            .pg-stats-grid {
-                gap: 1.75rem 2.5rem;
-                padding: 0 1rem;
-            }
+.pg-stat-label {
+    font-family: 'Alegreya Sans', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 500;
+    color: #A8161C;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
 
-            .pg-stat-box {
-                padding: 0.65rem 1rem;
-            }
+@@media (max-width: 1199.98px) {
+    .pg-stats-grid {
+        gap: 2.25rem 5rem;
+    }
+}
 
-            .pg-stat-value {
-                font-size: 1.45rem;
-            }
+@@media (max-width: 767.98px) {
+    .pg-stats-strip {
+        padding: 1.75rem 1rem;
+    }
 
-            .pg-stat-label {
-                font-size: 1.5rem;
-            }
-        }
+    .pg-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        padding: 0;
+        max-width: 420px;
+    }
 
-        /* ================= 3. WHO ARE WE? ================= */
+    .pg-stat-box {
+        padding: 1rem 0.75rem;
+        background-color: #FFF9F8;
+        border: 1px solid rgba(168, 22, 28, 0.1);
+        border-radius: 12px;
+    }
+
+    .pg-stat-value {
+        font-size: 1.55rem;
+        margin-bottom: 0.15rem;
+    }
+
+    .pg-stat-label {
+        font-size: 1.15rem;
+    }
+}
+
+        /* ================= 3. WHO ARE WE? (SLIGHTLY SMALLER / MORE COMPACT) ================= */
         .pg-who-section {
             position: relative;
-            min-height: 560px;
-            padding: 7.5rem 2rem 6.5rem;
+            min-height: 410px;
+            padding: 4.75rem 2rem 4.25rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -147,18 +178,18 @@
             position: relative;
             z-index: 2;
             width: 100%;
-            max-width: 1418px;
+            max-width: 1160px;
             margin: 0 auto;
             text-align: center;
         }
 
         .pg-who-title {
-            margin: 0 auto 4.5rem;
+            margin: 0 auto 2.25rem;
             font-family: 'Alegreya Sans', sans-serif !important;
             font-weight: 800;
             font-style: normal;
-            font-size: clamp(3rem, 5.2vw, 100px);
-            line-height: 1;
+            font-size: clamp(2.4rem, 4vw, 72px);
+            line-height: 1.05;
             letter-spacing: 0;
             text-align: center;
             color: #A60000;
@@ -168,23 +199,23 @@
             font-family: 'Alegreya Sans', sans-serif !important;
             font-weight: 400;
             font-style: normal;
-            font-size: clamp(1.2rem, 1.88vw, 36px);
-            line-height: clamp(1.9rem, 2.6vw, 50px);
+            font-size: clamp(1.08rem, 1.5vw, 27px);
+            line-height: clamp(1.65rem, 2.2vw, 40px);
             letter-spacing: 0;
             text-align: center;
             color: #111111;
-            max-width: 1418px;
+            max-width: 1120px;
             margin: 0 auto;
         }
 
         @@media (max-width: 767.98px) {
             .pg-who-section {
-                min-height: 360px;
-                padding: 4rem 1.25rem;
+                min-height: 300px;
+                padding: 3.25rem 1.25rem;
             }
 
             .pg-who-title {
-                margin-bottom: 2rem;
+                margin-bottom: 1.5rem;
             }
         }
 
@@ -323,7 +354,7 @@
             position: absolute;
         }
 
-        /* 3D Model Viewer: hidden on sides, LARGE & swinging in center */
+        /* 3D Model Viewer: hidden on sides, steady X-axis swing only in center (no Y-axis hover/jump) */
         .pg-model-viewer {
             position: absolute;
             inset: 0;
@@ -342,17 +373,7 @@
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
-            animation: pgFloat3D 3.6s ease-in-out infinite;
-        }
-
-        @@keyframes pgFloat3D {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-
-            50% {
-                transform: translateY(-10px);
-            }
+            animation: none;
         }
 
         /* Carousel Prev/Next Controls — anchored further out at the side edges */
@@ -434,6 +455,106 @@
                 transform: translateY(-2px);
             }
 
+            /* ================= TATA-STYLE PARALLAX CONTROLS (RIGHT SIDE) ================= */
+.parallaxControls {
+    position: fixed;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1045;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.pointerDiv {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 30px;
+    cursor: pointer;
+}
+
+/* Vertical line bar */
+.pointerDiv .point {
+    display: block;
+    width: 2px;
+    height: 26px;
+    border-radius: 2px;
+    background-color: rgba(31, 29, 28, 0.3);
+    box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.45);
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    order: 3;
+}
+
+/* Active gold outlined bar (Tata style) */
+.pointerDiv.active .point {
+    width: 6px;
+    height: 32px;
+    background-color: rgba(245, 178, 46, 0.18);
+    border: 1.5px solid #F5B22E;
+    box-shadow: 0 0 10px rgba(245, 178, 46, 0.4);
+}
+
+/* Horizontal gold connector */
+.pointerDiv .linePointer {
+    display: block;
+    width: 0;
+    height: 1.5px;
+    background-color: #F5B22E;
+    margin-right: 4px;
+    opacity: 0;
+    transition: width 0.3s ease, opacity 0.3s ease;
+    order: 2;
+}
+
+/* Label tooltip */
+.pointerDiv .pointerText {
+    background-color: rgba(16, 47, 84, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 0.36rem 0.85rem;
+    border-radius: 3px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(12px);
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    order: 1;
+}
+
+/* Reveal on hover OR during Tata-style artificialHover */
+.pointerDiv:hover .linePointer,
+.pointerDiv.show-label .linePointer {
+    width: 18px;
+    opacity: 1;
+}
+
+.pointerDiv:hover .pointerText,
+.pointerDiv.show-label .pointerText {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.pointerDiv:hover:not(.active) .point {
+    background-color: #A61C22;
+}
+
+/* Hide on mobile & tablets */
+@@media (max-width: 991.98px) {
+    .parallaxControls {
+        display: none;
+    }
+}
+
         /* ================= 5. EXPLORE OUR WORLD (FANNED 3 CARDS) ================= */
         .pg-explore-section {
             background-color: var(--pg-mint-bg);
@@ -499,18 +620,47 @@
             z-index: 4;
         }
 
-        .pg-eco-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-            color: #FFFFFF;
-            margin-bottom: 1.4rem;
-        }
+       .pg-eco-icon {
+    width: 100%;
+    height: 84px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: var(--pg-blue);
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 20px rgba(31, 29, 28, 0.12);
+    overflow: hidden;
+}
+
+   .pg-eco-logo-img {
+    height: 88px;
+    width: auto;
+    max-width: 240px;
+    object-fit: contain;
+    align-self: flex-start;
+    display: block;
+    border-radius: 10px;
+    margin-bottom: 1.4rem;
+}
+
+.pg-eco-fallback-icon {
+    height: 88px;
+    display: none;
+    align-items: center;
+    font-size: 3rem;
+    color: #FFFFFF;
+    margin-bottom: 1.4rem;
+}
+
+/* Use this class only if the new PWC logo file is still sideways */
+.pg-logo-rotate-fix {
+    transform: rotate(-90deg);
+    max-height: 110px;
+}
 
         .pg-eco-card h3 {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -542,6 +692,203 @@
             .pg-eco-link:hover {
                 gap: 0.7rem;
             }
+
+
+            /* ================= 1. SCROLL-REVEAL STAGGER ================= */
+.pg-reveal {
+    opacity: 0;
+    translate: 0 24px;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                translate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, translate;
+}
+
+.pg-reveal.is-visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* ================= 2. 3D TILT & GLARE ON ECOSYSTEM CARDS ================= */
+.pg-explore-grid {
+    perspective: 1100px;
+}
+
+.pg-eco-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* Moving light glare overlay */
+.pg-eco-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        circle 220px at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.32),
+        rgba(255, 255, 255, 0.08) 45%,
+        transparent 75%
+    );
+    transition: opacity 0.3s ease;
+    z-index: 3;
+}
+
+.pg-eco-card.is-tilting::after {
+    opacity: 1;
+}
+
+/* Keep card content crisp above the glare */
+.pg-eco-card > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* ================= 3. SUBTLE PARALLAX DEPTH ("WHO ARE WE?" & "OUR LEGACY") ================= */
+.pg-who-section::before {
+    top: -12%;
+    bottom: -12%;
+    inset: -12% 0;
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+}
+
+.pg-legacy-section {
+    overflow: hidden;
+}
+
+.pg-legacy-section::before {
+    content: "";
+    position: absolute;
+    inset: -20% 0;
+    background: radial-gradient(circle at 50% 45%, rgba(245, 178, 46, 0.12), transparent 60%);
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    pointer-events: none;
+    will-change: transform;
+}
+
+.pg-legacy-inner {
+    position: relative;
+    z-index: 2;
+    transform: translate3d(0, var(--parallax-fg, 0px), 0);
+    will-change: transform;
+}
+
+/* Respect accessibility settings */
+@@media (prefers-reduced-motion: reduce) {
+    .pg-reveal {
+        opacity: 1;
+        translate: 0 0;
+        transition: none;
+    }
+
+    .pg-who-section::before,
+    .pg-legacy-section::before,
+    .pg-legacy-inner {
+        transform: none !important;
+    }
+}
+
+        /* ================= ULTRA-THIN EDITORIAL SIDE SCROLL INDICATOR ================= */
+.pg-side-nav {
+    position: fixed;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1035;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.pg-side-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-decoration: none;
+    padding: 1px 0;
+    cursor: pointer;
+}
+
+/* Hairline vertical bar */
+.pg-side-bar {
+    width: 1.5px;
+    height: 22px;
+    border-radius: 1px;
+    background-color: rgba(31, 29, 28, 0.24);
+    box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.4);
+    transition: width 0.25s ease, height 0.25s ease, background-color 0.25s ease;
+}
+
+/* Active hairline accent */
+.pg-side-nav-item.active .pg-side-bar {
+    width: 2.5px;
+    height: 30px;
+    background-color: #A61C22;
+    box-shadow: 0 0 6px rgba(166, 28, 34, 0.35);
+}
+
+/* Subtle 1px horizontal connector */
+.pg-side-line {
+    width: 0;
+    height: 1px;
+    background-color: rgba(166, 28, 34, 0.75);
+    opacity: 0;
+    transition: width 0.25s ease, opacity 0.25s ease;
+}
+
+/* Minimal frosted label */
+.pg-side-label {
+    background-color: rgba(24, 24, 27, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.26rem 0.6rem;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(6px);
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+/* Reveal cleanly on active or hover */
+.pg-side-nav-item.active .pg-side-line,
+.pg-side-nav-item:hover .pg-side-line {
+    width: 12px;
+    opacity: 1;
+}
+
+.pg-side-nav-item.active .pg-side-label,
+.pg-side-nav-item:hover .pg-side-label {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.pg-side-nav-item:hover:not(.active) .pg-side-bar {
+    width: 2px;
+    background-color: rgba(166, 28, 34, 0.65);
+}
+
+@@media (max-width: 991.98px) {
+    .pg-side-nav {
+        display: none;
+    }
+}
 
         /* ================= 6. PRESS RELEASE & EVENTS BENTO GRID ================= */
         .pg-bento-section {
@@ -861,13 +1208,67 @@
                 transform: none;
             }
         }
+
+       
     </style>
 }
+
+
+<!-- Tata-Style Right-Side Parallax Controls -->
+<div class="parallaxControls" id="parallaxControls" aria-label="Section navigation">
+    <div class="pointerDiv active" data-target="hero">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">Home</div>
+    </div>
+    <div class="pointerDiv" data-target="milestones">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">Milestones</div>
+    </div>
+    <div class="pointerDiv" data-target="who-we-are">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">Who Are We</div>
+    </div>
+    <div class="pointerDiv" data-target="portfolio">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">Our Portfolio</div>
+    </div>
+    <div class="pointerDiv" data-target="explore-our-world">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">Explore World</div>
+    </div>
+    <div class="pointerDiv" data-target="news">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">News &amp; Events</div>
+    </div>
+    <div class="pointerDiv" data-target="legacy">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">Our Legacy</div>
+    </div>
+    <div class="pointerDiv" data-target="partner">
+        <span class="point"></span>
+        <span class="linePointer"></span>
+        <div class="pointerText">Partner With Us</div>
+    </div>
+</div>
+
+<!-- 1. HERO BANNER (ADJUSTED PROPORTIONAL SIZE) -->
+<section class="pg-hero-banner-section" id="hero" aria-label="Pegasus Hero Banner">
+    <div class="pg-hero-banner-wrap">
+
+<!-- 1. HERO BANNER (ADJUSTED PROPORTIONAL SIZE) -->
+<section class="pg-hero-banner-section" id="hero" aria-label="Pegasus Hero Banner">
 
 <!-- 1. HERO BANNER (ADJUSTED PROPORTIONAL SIZE) -->
 <section class="pg-hero-banner-section" aria-label="Pegasus Hero Banner">
     <div class="pg-hero-banner-wrap">
-        <img src="https://pub-a601d4d30e4a45e58be390e107849e12.r2.dev/hero%20banner%20of%20b2b.jpg"
+        <img src="https://pub-a601d4d30e4a45e58be390e107849e12.r2.dev/hero%20banner%20of%20b2b%2023%20(1).jpg"
              alt="Pegasus — Play, Learn, Imagine, Grow"
              class="pg-hero-banner-img" />
     </div>
@@ -946,7 +1347,7 @@
                                   disable-zoom
                                   interaction-prompt="none"
                                   min-camera-orbit="auto auto 40%"
-                                  camera-orbit="0deg 90deg 68%"
+                                  camera-orbit="0deg 90deg 85%"
                                   field-of-view="24deg"
                                   interpolation-decay="80"
                                   environment-image="neutral"
@@ -970,7 +1371,7 @@
                                   disable-zoom
                                   interaction-prompt="none"
                                   min-camera-orbit="auto auto 40%"
-                                  camera-orbit="0deg 90deg 68%"
+                                  camera-orbit="0deg 90deg 85%"
                                   field-of-view="24deg"
                                   interpolation-decay="80"
                                   environment-image="neutral"
@@ -994,7 +1395,7 @@
                                   disable-zoom
                                   interaction-prompt="none"
                                   min-camera-orbit="auto auto 40%"
-                                  camera-orbit="0deg 90deg 68%"
+                                  camera-orbit="0deg 90deg 85%"
                                   field-of-view="24deg"
                                   interpolation-decay="80"
                                   environment-image="neutral"
@@ -1024,7 +1425,8 @@
     </div>
 </section>
 
-<!-- 5. EXPLORE OUR WORLD (3 FANNED ECOSYSTEM CARDS) -->
+<!-- 5. EXPLORE OUR WORLD (3 FANNED ECOSYSTEM CARDS - LOGOS WITHOUT CONTAINER) -->
+<!-- 5. EXPLORE OUR WORLD (3 FANNED ECOSYSTEM CARDS - BIGGER LOGOS WITHOUT CONTAINER) -->
 <section class="pg-explore-section" id="explore-our-world">
     <div class="container text-center">
         <h2 class="pg-explore-title">Explore our world beyond products</h2>
@@ -1032,7 +1434,10 @@
 
         <div class="pg-explore-grid text-start">
             <div class="pg-eco-card pg-eco-blue">
-                <div class="pg-eco-icon"><i class="bi bi-book-half"></i></div>
+                <!-- Replace this URL with your converted PNG/JPG of logo banner.pdf -->
+                <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Pegasus_Logo.png?v=1785925685"
+                     alt="Pegasus For Kids Logo"
+                     class="pg-eco-logo-img" />
                 <h3>Pegasus For Kids</h3>
                 <p>
                     Over 2,000 enchanting storybooks, early learning series, puzzles, and screen-free activities crafted for ages 0–12.
@@ -1043,7 +1448,9 @@
             </div>
 
             <div class="pg-eco-card pg-eco-green">
-                <div class="pg-eco-icon"><i class="bi bi-heart-pulse"></i></div>
+                <img src="https://pub-a601d4d30e4a45e58be390e107849e12.r2.dev/new%20PWC%20logo.png"
+                     alt="Pegasus Wellbeing Club Logo"
+                     class="pg-eco-logo-img" />
                 <h3>Pegasus Wellbeing Club</h3>
                 <p>
                     Partnering with schools, educators, and families to champion emotional growth, reading habits, and joyful childhoods.
@@ -1054,7 +1461,9 @@
             </div>
 
             <div class="pg-eco-card pg-eco-gold">
-                <div class="pg-eco-icon"><i class="bi bi-stars"></i></div>
+                <img src="https://pub-a601d4d30e4a45e58be390e107849e12.r2.dev/pegasus%20plus%2B.jpg"
+                     alt="Pegasus Plus+ Logo"
+                     class="pg-eco-logo-img" />
                 <h3>Pegasus Plus+</h3>
                 <p>
                     Our official companion app bringing curated catalogs, interactive learning tools, and family resources to your fingertips.
@@ -1161,7 +1570,7 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            // ================= 1. 3D BRAND SCROLLER WITH PEPSICO-STYLE SWING =================
+            // ================= 1. 3D BRAND SCROLLER WITH SLOW X-AXIS SWING ONLY =================
             const brandCards = Array.from(document.querySelectorAll(".pg-brand-card"));
             const dots = Array.from(document.querySelectorAll(".pg-brand-dot"));
             const prevBtn = document.getElementById("brandPrevBtn");
@@ -1202,21 +1611,19 @@
                 });
             }
 
-            // Smooth continuous 3D swing loop — ONLY swings the active center 3D model
-                    function animate3DSwing(timestamp) {
-            const t = timestamp * 0.0018;
+            // Smooth, slower horizontal (X-axis) swing only — no vertical (Y-axis) pitch or jump
+            function animate3DSwing(timestamp) {
+                const t = timestamp * 0.00085;
 
-            viewers.forEach((viewer, idx) => {
-                if (!viewer || idx !== activeIndex || userDragging.has(viewer)) return;
+                viewers.forEach((viewer, idx) => {
+                    if (!viewer || idx !== activeIndex || userDragging.has(viewer)) return;
 
-                const yaw = Math.sin(t) * 28;
-                const pitch = 90 + Math.cos(t * 0.8) * 5;
+                    const yaw = Math.sin(t) * 26;
+                    viewer.cameraOrbit = `${yaw.toFixed(1)}deg 90deg 85%`;
+                });
 
-                viewer.cameraOrbit = `${yaw.toFixed(1)}deg ${pitch.toFixed(1)}deg 85%`;
-            });
-
-            requestAnimationFrame(animate3DSwing);
-        }
+                requestAnimationFrame(animate3DSwing);
+            }
 
             brandCards.forEach((card, idx) => {
                 card.addEventListener("click", () => {
@@ -1290,5 +1697,294 @@
                 observer.observe(milestonesSection);
             }
         });
+
+     // ================= 4. TATA-STYLE SLIDING VERTICAL SCROLL SPY =================
+const sideNavItems = Array.from(document.querySelectorAll("#pgSideNav .pg-side-nav-item"));
+const sideThumb = document.getElementById("pgSideThumb");
+const trackedSections = sideNavItems
+    .map(item => document.getElementById(item.getAttribute("data-section")))
+    .filter(Boolean);
+
+function moveSideThumb(activeItem) {
+    if (!sideThumb || !activeItem) return;
+    sideThumb.style.transform = `translateY(${activeItem.offsetTop}px)`;
+    sideThumb.style.height = `${activeItem.offsetHeight}px`;
+}
+
+function updateActiveSideNav() {
+    const scrollMarker = window.scrollY + window.innerHeight * 0.35;
+    let currentId = trackedSections[0]?.id || "";
+
+    trackedSections.forEach(section => {
+        if (section.offsetTop <= scrollMarker) {
+            currentId = section.id;
+        }
+    });
+
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 40) {
+        currentId = trackedSections[trackedSections.length - 1]?.id || currentId;
+    }
+
+    let activeItem = null;
+    sideNavItems.forEach(item => {
+        const isActive = item.getAttribute("data-section") === currentId;
+        item.classList.toggle("active", isActive);
+        if (isActive) activeItem = item;
+    });
+
+    moveSideThumb(activeItem);
+}
+
+// Smooth scroll & immediate thumb slide on click
+sideNavItems.forEach(item => {
+    item.addEventListener("click", function (e) {
+        const targetId = this.getAttribute("data-section");
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+            e.preventDefault();
+            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+            moveSideThumb(this);
+        }
+    });
+});
+
+window.addEventListener("scroll", updateActiveSideNav, { passive: true });
+window.addEventListener("resize", updateActiveSideNav);
+updateActiveSideNav();
+
+// ================= 4. TATA-STYLE SECTION-BY-SECTION SLIDING SCROLL =================
+const pointerDivs = Array.from(document.querySelectorAll("#parallaxControls .pointerDiv"));
+const slideSections = pointerDivs
+    .map(p => document.getElementById(p.getAttribute("data-target")))
+    .filter(Boolean);
+
+let currentSlideIndex = 0;
+let isSliding = false;
+let labelHideTimer = null;
+
+// Custom smooth easing slide (matches Tata's silky glide speed)
+function smoothSlideTo(targetY, duration = 750) {
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    let startTime = null;
+    isSliding = true;
+
+    function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+
+        if (progress < 1) {
+            requestAnimationFrame(step);
+        } else {
+            setTimeout(() => { isSliding = false; }, 120);
+        }
+    }
+
+    requestAnimationFrame(step);
+}
+
+// Highlight active bar & briefly show label (artificialHover effect)
+function setActivePointer(index, flashLabel = true) {
+    currentSlideIndex = index;
+    pointerDivs.forEach((p, i) => {
+        p.classList.toggle("active", i === index);
+        p.classList.remove("show-label");
+    });
+
+    if (flashLabel && pointerDivs[index]) {
+        pointerDivs[index].classList.add("show-label");
+        clearTimeout(labelHideTimer);
+        labelHideTimer = setTimeout(() => {
+            pointerDivs[index].classList.remove("show-label");
+        }, 1800);
+    }
+}
+
+function goToSlide(index) {
+    if (index < 0 || index >= slideSections.length || isSliding) return;
+    setActivePointer(index, true);
+    const targetTop = slideSections[index].getBoundingClientRect().top + window.scrollY;
+    smoothSlideTo(targetTop, 750);
+}
+
+// 1. Click on right-side bars
+pointerDivs.forEach((pointer, idx) => {
+    pointer.addEventListener("click", () => goToSlide(idx));
+});
+
+// 2. Mouse wheel section-by-section sliding (Desktop only)
+window.addEventListener("wheel", function (e) {
+    if (window.innerWidth < 992) return; // Normal touch/scroll on mobile & tablet
+    if (Math.abs(e.deltaY) < 15) return; // Ignore tiny trackpad jitter
+
+    if (isSliding) {
+        e.preventDefault();
+        return;
+    }
+
+    const currentEl = slideSections[currentSlideIndex];
+    if (!currentEl) return;
+
+    const rect = currentEl.getBoundingClientRect();
+    const scrollingDown = e.deltaY > 0;
+
+    // Allow normal scroll inside a section if it's taller than the screen
+    if (scrollingDown && rect.bottom > window.innerHeight + 15) return;
+    if (!scrollingDown && rect.top < -15) return;
+
+    // Slide to next or previous section
+    if (scrollingDown && currentSlideIndex < slideSections.length - 1) {
+        e.preventDefault();
+        goToSlide(currentSlideIndex + 1);
+    } else if (!scrollingDown && currentSlideIndex > 0) {
+        e.preventDefault();
+        goToSlide(currentSlideIndex - 1);
+    }
+}, { passive: false });
+
+// 3. Keyboard ArrowDown / ArrowUp support
+window.addEventListener("keydown", function (e) {
+    if (window.innerWidth < 992 || isSliding) return;
+    if (e.key === "ArrowDown" || e.key === "PageDown") {
+        if (currentSlideIndex < slideSections.length - 1) {
+            e.preventDefault();
+            goToSlide(currentSlideIndex + 1);
+        }
+    } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        if (currentSlideIndex > 0) {
+            e.preventDefault();
+            goToSlide(currentSlideIndex - 1);
+        }
+    }
+});
+
+// 4. Keep indicator synced if user drags the browser scrollbar manually
+window.addEventListener("scroll", function () {
+    if (isSliding) return;
+    const marker = window.scrollY + window.innerHeight * 0.35;
+    let foundIdx = 0;
+
+    slideSections.forEach((sec, i) => {
+        if (sec.offsetTop <= marker) foundIdx = i;
+    });
+
+    if (foundIdx !== currentSlideIndex) {
+        setActivePointer(foundIdx, true);
+    }
+}, { passive: true });
+
+setActivePointer(0, true);
+
+// ================= 5. SCROLL-REVEAL STAGGER (INTERSECTION OBSERVER) =================
+const revealGroups = [
+    "#who-we-are .pg-who-title, #who-we-are .pg-who-paragraph",
+    "#portfolio .pg-portfolio-heading, #portfolio .pg-portfolio-sub, #portfolio .pg-portfolio-tabs",
+    "#explore-our-world .pg-explore-title, #explore-our-world .pg-explore-sub, #explore-our-world .pg-eco-card",
+    "#news .pg-press-card, #news .pg-crimson-card, #news .pg-events-card",
+    "#legacy .pg-legacy-title, #legacy .pg-legacy-text",
+    "#partner h2, #partner p, #partner .btn-pg-red"
+];
+
+const revealElements = [];
+revealGroups.forEach(selector => {
+    const items = document.querySelectorAll(selector);
+    items.forEach((el, idx) => {
+        el.classList.add("pg-reveal");
+        el.style.setProperty("--reveal-delay", `${idx * 100}ms`);
+        revealElements.push(el);
+    });
+});
+
+if ("IntersectionObserver" in window && revealElements.length) {
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                obs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.14, rootMargin: "0px 0px -40px 0px" });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+} else {
+    revealElements.forEach(el => el.classList.add("is-visible"));
+}
+
+// ================= 6. INTERACTIVE 3D TILT & GLARE ON ECOSYSTEM CARDS =================
+const ecoCards = document.querySelectorAll("#explore-our-world .pg-eco-card");
+const maxTiltDeg = 8;
+
+ecoCards.forEach(card => {
+    card.addEventListener("mouseenter", () => {
+        if (window.innerWidth < 992) return;
+        card.classList.add("is-tilting");
+        card.style.transition = "transform 0.12s ease-out, box-shadow 0.3s ease";
+    });
+
+    card.addEventListener("mousemove", (e) => {
+        if (window.innerWidth < 992) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const percentX = (x / rect.width) * 100;
+        const percentY = (y / rect.height) * 100;
+
+        const rotateY = ((x / rect.width) - 0.5) * (maxTiltDeg * 2);
+        const rotateX = ((0.5 - (y / rect.height))) * (maxTiltDeg * 2);
+
+        card.style.setProperty("--glare-x", `${percentX.toFixed(1)}%`);
+        card.style.setProperty("--glare-y", `${percentY.toFixed(1)}%`);
+        card.style.transform = `translateY(-10px) scale(1.02) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    });
+
+    card.addEventListener("mouseleave", () => {
+        card.classList.remove("is-tilting");
+        card.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease";
+        card.style.transform = "";
+    });
+});
+
+// ================= 7. SUBTLE PARALLAX DEPTH ("WHO ARE WE?" & "OUR LEGACY") =================
+const whoSection = document.getElementById("who-we-are");
+const legacySection = document.getElementById("legacy");
+let parallaxTicking = false;
+
+function updateParallaxDepth() {
+    const vh = window.innerHeight;
+
+    if (whoSection) {
+        const rect = whoSection.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < vh) {
+            const progress = (rect.top + rect.height / 2 - vh / 2) / vh;
+            whoSection.style.setProperty("--parallax-y", `${(progress * 42).toFixed(1)}px`);
+        }
+    }
+
+    if (legacySection) {
+        const rect = legacySection.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < vh) {
+            const progress = (rect.top + rect.height / 2 - vh / 2) / vh;
+            legacySection.style.setProperty("--parallax-y", `${(progress * 38).toFixed(1)}px`);
+            legacySection.style.setProperty("--parallax-fg", `${(progress * -14).toFixed(1)}px`);
+        }
+    }
+
+    parallaxTicking = false;
+}
+
+window.addEventListener("scroll", () => {
+    if (!parallaxTicking) {
+        parallaxTicking = true;
+        requestAnimationFrame(updateParallaxDepth);
+    }
+}, { passive: true });
+
+updateParallaxDepth();
     </script>
 }
