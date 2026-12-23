@@ -347,6 +347,21 @@ namespace PegasusPlusWorld.Controllers
             return new FileStreamResult(stream, contentType);
         }
 
+        private static string? WithThumbWidth(string? url, int width)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return url;
+
+            if ((url.StartsWith("/Marketing/GetAssetFile", StringComparison.OrdinalIgnoreCase) ||
+                 url.StartsWith("/Marketing/GetSeriesOverviewImage", StringComparison.OrdinalIgnoreCase))
+                && !url.Contains("w=", StringComparison.OrdinalIgnoreCase))
+            {
+                return url + (url.Contains('?') ? "&" : "?") + "w=" + width;
+            }
+
+            return url;
+        }
+
         // URL: https://www.pegasusworld.com/Series
         [HttpGet("/Series")]
         [HttpGet("/Marketing/AllSeries")]
@@ -356,6 +371,10 @@ namespace PegasusPlusWorld.Controllers
             var vm = new AllSeriesViewModel();
             var bypassCache = Request.Query["refresh"] == "1";
             const string allSeriesCacheKey = "all-series-list";
+
+            Response.Headers["Cache-Control"] = bypassCache
+                ? "no-store"
+                : "public, max-age=120";
 
             if (!bypassCache && _apiCache.TryGetValue(allSeriesCacheKey, out List<SeriesListItemViewModel>? cachedItems) && cachedItems != null)
             {
@@ -391,13 +410,16 @@ namespace PegasusPlusWorld.Controllers
                 for (int i = 0; i < items.Count; i++)
                 {
                     var item = items[i];
+                    if (item == null) continue;
+
                     var rawImg = item.CoverImageUrl
                         ?? item.TitlesInSeriesImageUrl
                         ?? item.CoverUrl
                         ?? item.ImageUrl
                         ?? item.ThumbnailUrl;
 
-                    item.CoverImageUrl = ToProxyUrl(rawImg, client.BaseAddress);
+                    var proxyUrl = ToProxyUrl(rawImg, client.BaseAddress);
+                    item.CoverImageUrl = WithThumbWidth(proxyUrl, 480);
 
                     if (i < 3)
                     {
@@ -412,7 +434,7 @@ namespace PegasusPlusWorld.Controllers
                 _apiCache.Set(allSeriesCacheKey, items, new MemoryCacheEntryOptions
                 {
                     Size = 1,
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(3)
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10)
                 });
             }
             catch (HttpRequestException ex)
@@ -433,22 +455,22 @@ namespace PegasusPlusWorld.Controllers
         }
 
         // Returns ONLY the Series Overview image (TitlesInSeriesImageUrl) for a series card
-        // URL: /Marketing/GetSeriesOverviewImage?bcNo=SER%2F2627%2F0366
+        // URL: /Marketing/GetSeriesOverviewImage?bcNo=SER%2F2627%2F0366&w=480
         [HttpGet("/Marketing/GetSeriesOverviewImage")]
         [AllowAnonymous]
-        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
-        public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, CancellationToken ct)
+        [ResponseCache(Duration = 86400, Location = ResponseCacheLocation.Any)]
+        public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, [FromQuery] int? w, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(bcNo))
                 return NotFound();
 
             var bypassCache = Request.Query["refresh"] == "1";
             var overviewCacheKey = $"overview:{bcNo.Trim().ToUpperInvariant()}";
+            var client = _httpClientFactory.CreateClient("PemsClient");
 
             if (!bypassCache && _apiCache.TryGetValue(overviewCacheKey, out string? cachedProxyUrl) && !string.IsNullOrWhiteSpace(cachedProxyUrl))
-                return Redirect(cachedProxyUrl);
+                return await ServeOverviewProxyAsync(client, cachedProxyUrl, w, ct);
 
-            var client = _httpClientFactory.CreateClient("PemsClient");
             var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
 
             try
@@ -470,16 +492,43 @@ namespace PegasusPlusWorld.Controllers
                 _apiCache.Set(overviewCacheKey, proxyUrl, new MemoryCacheEntryOptions
                 {
                     Size = 1,
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10)
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30)
                 });
 
-                return Redirect(proxyUrl);
+                return await ServeOverviewProxyAsync(client, proxyUrl, w, ct);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"[SERIES OVERVIEW IMG ERROR] bcNo={bcNo}: {ex.Message}");
                 return NotFound();
             }
+        }
+
+        private async Task<IActionResult> ServeOverviewProxyAsync(HttpClient client, string proxyUrl, int? w, CancellationToken ct)
+        {
+            // External HTTPS image (e.g., Shopify CDN) — redirect directly
+            if (proxyUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                proxyUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                return Redirect(proxyUrl);
+            }
+
+            // Unwrap /Marketing/ProxyMedia?path=... to get the raw PEMS path
+            const string proxyMediaPrefix = "/Marketing/ProxyMedia?path=";
+            var upstreamUrl = proxyUrl.StartsWith(proxyMediaPrefix, StringComparison.OrdinalIgnoreCase)
+                ? Uri.UnescapeDataString(proxyUrl[proxyMediaPrefix.Length..])
+                : proxyUrl;
+
+            // Pass ?w=... to PEMS GetAssetFile for smaller thumbnails
+            if (w.HasValue && w.Value > 0 &&
+                upstreamUrl.StartsWith("/Marketing/GetAssetFile", StringComparison.OrdinalIgnoreCase) &&
+                !upstreamUrl.Contains("w=", StringComparison.OrdinalIgnoreCase))
+            {
+                upstreamUrl += (upstreamUrl.Contains('?') ? "&" : "?") + $"w={w.Value}";
+            }
+
+            // Serve directly through _mediaCache (no extra 302 redirect round trip)
+            return await ProxyStreamAsync(client, upstreamUrl, ct);
         }
     }
 }
