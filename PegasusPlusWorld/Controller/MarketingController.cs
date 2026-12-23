@@ -1,7 +1,9 @@
 ﻿using System.Net;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 using PegasusPlusWorld.Models.ViewModels;
 
 namespace PegasusPlusWorld.Controllers
@@ -13,6 +15,20 @@ namespace PegasusPlusWorld.Controllers
         {
             PropertyNameCaseInsensitive = true
         };
+
+        private static readonly MemoryCache _mediaCache = new(new MemoryCacheOptions
+        {
+            SizeLimit = 150 * 1024 * 1024 // 150 MB cap for images in RAM
+        });
+
+        private static readonly MemoryCache _apiCache = new(new MemoryCacheOptions
+        {
+            SizeLimit = 500
+        });
+
+        private const int MaxCacheableImageBytes = 4 * 1024 * 1024; // 4 MB per image
+
+        private sealed record CachedMedia(byte[] Bytes, string ContentType, string ETag);
 
         public MarketingController(IHttpClientFactory httpClientFactory)
         {
@@ -27,6 +43,12 @@ namespace PegasusPlusWorld.Controllers
         {
             if (string.IsNullOrWhiteSpace(bcNo))
                 return BadRequest("BcNo is required.");
+
+            var bypassCache = Request.Query["refresh"] == "1";
+            var cacheKey = $"series:{bcNo.Trim().ToUpperInvariant()}";
+
+            if (!bypassCache && _apiCache.TryGetValue(cacheKey, out SeriesMarketingViewModel? cachedVm) && cachedVm != null)
+                return View("~/Pages/SeriesMarketing.cshtml", cachedVm);
 
             var client = _httpClientFactory.CreateClient("PemsClient");
             var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
@@ -49,6 +71,12 @@ namespace PegasusPlusWorld.Controllers
 
                 RewritePemsUrls(vm, client.BaseAddress);
 
+                _apiCache.Set(cacheKey, vm, new MemoryCacheEntryOptions
+                {
+                    Size = 1,
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(3)
+                });
+
                 return View("~/Pages/SeriesMarketing.cshtml", vm);
             }
             catch (HttpRequestException)
@@ -64,7 +92,6 @@ namespace PegasusPlusWorld.Controllers
                 return new EmptyResult();
             }
         }
-        
 
         // Proxies: /Marketing/GetAssetFile?seriesId=...&titleId=...&category=...
         [HttpGet("/Marketing/GetAssetFile")]
@@ -102,6 +129,7 @@ namespace PegasusPlusWorld.Controllers
         // Proxies: /Marketing/GetCreativeMedia?fileId=...
         [HttpGet("/Marketing/GetCreativeMedia")]
         [AllowAnonymous]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
         public async Task<IActionResult> GetCreativeMedia(int fileId, CancellationToken ct)
         {
             var client = _httpClientFactory.CreateClient("PemsClient");
@@ -202,6 +230,24 @@ namespace PegasusPlusWorld.Controllers
 
         private async Task<IActionResult> ProxyStreamAsync(HttpClient client, string relativeUrl, CancellationToken ct)
         {
+            var isRangeRequest = Request.Headers.ContainsKey("Range");
+            var isResized = relativeUrl.Contains("w=", StringComparison.OrdinalIgnoreCase);
+            var cacheControl = isResized
+                ? "public, max-age=31536000, immutable"
+                : "public, max-age=86400";
+
+            // Serve immediately from RAM cache if already fetched
+            if (!isRangeRequest && _mediaCache.TryGetValue(relativeUrl, out CachedMedia? cached) && cached != null)
+            {
+                Response.Headers["Cache-Control"] = cacheControl;
+                Response.Headers["ETag"] = cached.ETag;
+
+                if (string.Equals(Request.Headers.IfNoneMatch.ToString(), cached.ETag, StringComparison.Ordinal))
+                    return StatusCode(StatusCodes.Status304NotModified);
+
+                return File(cached.Bytes, cached.ContentType);
+            }
+
             using var req = new HttpRequestMessage(HttpMethod.Get, relativeUrl);
 
             if (Request.Headers.TryGetValue("Range", out var rangeHeader))
@@ -249,6 +295,38 @@ namespace PegasusPlusWorld.Controllers
 
             Console.WriteLine($"[IMG PROXY OK] {(int)resp.StatusCode} | {contentType} | {relativeUrl}");
 
+            // Buffer & cache images up to 4 MB in RAM so repeat loads are instant
+            var contentLen = resp.Content.Headers.ContentLength;
+            if (!isRangeRequest
+                && resp.StatusCode == HttpStatusCode.OK
+                && contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+                && (!contentLen.HasValue || contentLen.Value <= MaxCacheableImageBytes))
+            {
+                using (resp)
+                {
+                    var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
+                    var etag = $"\"{bytes.Length:x}-{Convert.ToHexString(SHA256.HashData(bytes))[..12]}\"";
+
+                    if (bytes.Length <= MaxCacheableImageBytes)
+                    {
+                        _mediaCache.Set(relativeUrl, new CachedMedia(bytes, contentType, etag), new MemoryCacheEntryOptions
+                        {
+                            Size = bytes.Length,
+                            SlidingExpiration = TimeSpan.FromHours(2),
+                            AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(12)
+                        });
+                    }
+
+                    Response.Headers["Cache-Control"] = cacheControl;
+                    Response.Headers["ETag"] = etag;
+
+                    if (string.Equals(Request.Headers.IfNoneMatch.ToString(), etag, StringComparison.Ordinal))
+                        return StatusCode(StatusCodes.Status304NotModified);
+
+                    return File(bytes, contentType);
+                }
+            }
+
             Response.StatusCode = (int)resp.StatusCode;
 
             if (resp.Content.Headers.ContentLength.HasValue)
@@ -269,8 +347,6 @@ namespace PegasusPlusWorld.Controllers
             return new FileStreamResult(stream, contentType);
         }
 
-
-
         // URL: https://www.pegasusworld.com/Series
         [HttpGet("/Series")]
         [HttpGet("/Marketing/AllSeries")]
@@ -278,6 +354,15 @@ namespace PegasusPlusWorld.Controllers
         public async Task<IActionResult> AllSeries(CancellationToken ct)
         {
             var vm = new AllSeriesViewModel();
+            var bypassCache = Request.Query["refresh"] == "1";
+            const string allSeriesCacheKey = "all-series-list";
+
+            if (!bypassCache && _apiCache.TryGetValue(allSeriesCacheKey, out List<SeriesListItemViewModel>? cachedItems) && cachedItems != null)
+            {
+                vm.Series = cachedItems;
+                return View("~/Pages/AllSeries.cshtml", vm);
+            }
+
             var client = _httpClientFactory.CreateClient("PemsClient");
 
             const string url = "/api/public/series-list";
@@ -291,7 +376,6 @@ namespace PegasusPlusWorld.Controllers
                     vm.ErrorMessage = $"Unable to load series list from PEMS (HTTP {(int)response.StatusCode}).";
                     return View("~/Pages/AllSeries.cshtml", vm);
                 }
-                
 
                 var rawJson = await response.Content.ReadAsStringAsync(ct);
 
@@ -324,6 +408,12 @@ namespace PegasusPlusWorld.Controllers
                 }
 
                 vm.Series = items;
+
+                _apiCache.Set(allSeriesCacheKey, items, new MemoryCacheEntryOptions
+                {
+                    Size = 1,
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(3)
+                });
             }
             catch (HttpRequestException ex)
             {
@@ -338,47 +428,58 @@ namespace PegasusPlusWorld.Controllers
             {
                 return new EmptyResult();
             }
+
             return View("~/Pages/AllSeries.cshtml", vm);
         }
-
 
         // Returns ONLY the Series Overview image (TitlesInSeriesImageUrl) for a series card
         // URL: /Marketing/GetSeriesOverviewImage?bcNo=SER%2F2627%2F0366
         [HttpGet("/Marketing/GetSeriesOverviewImage")]
-            [AllowAnonymous]
-            [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
-            public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, CancellationToken ct)
+        [AllowAnonymous]
+        [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Any)]
+        public async Task<IActionResult> GetSeriesOverviewImage([FromQuery] string bcNo, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(bcNo))
+                return NotFound();
+
+            var bypassCache = Request.Query["refresh"] == "1";
+            var overviewCacheKey = $"overview:{bcNo.Trim().ToUpperInvariant()}";
+
+            if (!bypassCache && _apiCache.TryGetValue(overviewCacheKey, out string? cachedProxyUrl) && !string.IsNullOrWhiteSpace(cachedProxyUrl))
+                return Redirect(cachedProxyUrl);
+
+            var client = _httpClientFactory.CreateClient("PemsClient");
+            var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
+
+            try
             {
-                if (string.IsNullOrWhiteSpace(bcNo))
+                using var response = await client.GetAsync(url, ct);
+                if (!response.IsSuccessStatusCode)
                     return NotFound();
 
-                var client = _httpClientFactory.CreateClient("PemsClient");
-                var url = $"/api/public/series-marketing?bcNo={Uri.EscapeDataString(bcNo.Trim())}";
+                await using var stream = await response.Content.ReadAsStreamAsync(ct);
+                var vm = await JsonSerializer.DeserializeAsync<SeriesMarketingViewModel>(stream, _jsonOptions, ct);
 
-                try
-                {
-                    using var response = await client.GetAsync(url, ct);
-                    if (!response.IsSuccessStatusCode)
-                        return NotFound();
-
-                    await using var stream = await response.Content.ReadAsStreamAsync(ct);
-                    var vm = await JsonSerializer.DeserializeAsync<SeriesMarketingViewModel>(stream, _jsonOptions, ct);
-
-                    if (vm == null || string.IsNullOrWhiteSpace(vm.TitlesInSeriesImageUrl))
-                        return NotFound();
-
-                    var proxyUrl = ToProxyUrl(vm.TitlesInSeriesImageUrl, client.BaseAddress);
-                    if (string.IsNullOrWhiteSpace(proxyUrl))
-                        return NotFound();
-
-                    return Redirect(proxyUrl);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"[SERIES OVERVIEW IMG ERROR] bcNo={bcNo}: {ex.Message}");
+                if (vm == null || string.IsNullOrWhiteSpace(vm.TitlesInSeriesImageUrl))
                     return NotFound();
-                }
+
+                var proxyUrl = ToProxyUrl(vm.TitlesInSeriesImageUrl, client.BaseAddress);
+                if (string.IsNullOrWhiteSpace(proxyUrl))
+                    return NotFound();
+
+                _apiCache.Set(overviewCacheKey, proxyUrl, new MemoryCacheEntryOptions
+                {
+                    Size = 1,
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10)
+                });
+
+                return Redirect(proxyUrl);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[SERIES OVERVIEW IMG ERROR] bcNo={bcNo}: {ex.Message}");
+                return NotFound();
             }
         }
     }
-
+}

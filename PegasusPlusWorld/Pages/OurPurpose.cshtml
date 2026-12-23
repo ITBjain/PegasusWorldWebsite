@@ -1,0 +1,224 @@
+﻿@page
+@model OurpurposeModel
+@{
+    ViewData["Title"] = "Our Purpose";
+}
+
+<style>
+    /* Page Wrapper - Light Cream Background */
+    .purpose-page {
+        background-color: #FAF6EE;
+        min-height: 80vh;
+        padding: 64px 20px 80px;
+        font-family: 'Alegreya Sans', 'Segoe UI', sans-serif;
+        color: #2C2A27;
+        overflow-x: hidden;
+    }
+
+    .purpose-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* Simple Flag / Ribbon Style Card */
+    .purpose-flag-card {
+        position: relative;
+        background-color: #FFFDF8;
+        border: 1px solid #E8DFCE;
+        border-radius: 6px 6px 4px 4px;
+        padding: 56px 48px 64px;
+        box-shadow: 0 10px 30px rgba(84, 70, 48, 0.06);
+        text-align: center;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .purpose-flag-card.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Subtle Flag Ribbon Top Bar */
+    .purpose-flag-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, #1E3A5F 0%, #3A6EA5 50%, #D99B52 100%);
+        border-radius: 6px 6px 0 0;
+    }
+
+    /* Simple Flag Pennant Tag */
+    .purpose-flag-tag {
+        display: inline-block;
+        background-color: #1E3A5F;
+        color: #FAF6EE;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 7px 26px 7px 18px;
+        margin-bottom: 24px;
+        position: relative;
+        clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%);
+    }
+
+    .purpose-question {
+        font-size: 20px;
+        font-weight: 600;
+        color: #8C6D3F;
+        margin: 0 0 8px;
+        letter-spacing: 0.3px;
+    }
+
+    .purpose-title {
+        font-size: clamp(34px, 5vw, 48px);
+        font-weight: 800;
+        color: #1E3A5F;
+        margin: 0 0 24px;
+        line-height: 1.15;
+    }
+
+    /* Simple Divider */
+    .purpose-divider {
+        width: 72px;
+        height: 3px;
+        background-color: #D99B52;
+        margin: 0 auto 32px;
+        border-radius: 2px;
+    }
+
+    /* Content Paragraphs */
+    .purpose-text {
+        font-size: clamp(18px, 2.2vw, 21px);
+        line-height: 1.8;
+        color: #3D3A34;
+        max-width: 720px;
+        margin: 0 auto 24px;
+    }
+
+    .purpose-text:last-of-type {
+        margin-bottom: 0;
+    }
+
+    .purpose-lead {
+        font-weight: 600;
+        color: #1E3A5F;
+    }
+
+    /* Bottom Flag-Style Pillars */
+    .purpose-pillars {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 44px;
+    }
+
+    .pillar-flag {
+        background-color: #F4EDE0;
+        border-top: 3px solid #3A6EA5;
+        padding: 18px 14px 22px;
+        text-align: center;
+        clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%);
+        transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .pillar-flag:hover {
+        transform: translateY(-4px);
+        background-color: #EFE5D3;
+    }
+
+    .pillar-flag span {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1E3A5F;
+    }
+
+    /* Responsive Adjustments */
+    @@media (max-width: 768px) {
+        .purpose-page {
+            padding: 40px 16px 60px;
+        }
+
+        .purpose-flag-card {
+            padding: 44px 24px 52px;
+        }
+
+        .purpose-pillars {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .purpose-pillars {
+            grid-template-columns: 1fr;
+        }
+
+        .pillar-flag {
+            clip-path: none;
+            border-radius: 4px;
+        }
+    }
+</style>
+
+<section class="purpose-page" aria-labelledby="purposeHeading">
+    <div class="purpose-container">
+        <div class="purpose-flag-card" id="purposeCard">
+            <div class="purpose-flag-tag">Pegasus</div>
+
+            <p class="purpose-question">Why do we exist?</p>
+            <h1 class="purpose-title" id="purposeHeading">Our Purpose&hellip;</h1>
+
+            <div class="purpose-divider" aria-hidden="true"></div>
+
+            <p class="purpose-text purpose-lead">
+                Every child deserves a childhood filled with pages to turn, worlds to imagine, hands to create with, and people to grow alongside.
+            </p>
+
+            <p class="purpose-text">
+                At Pegasus, we champion a childhood where stories are shared, questions are encouraged, creativity finds expression, and curiosity leads the way. By creating enriching, screen-free experiences, we strive to make learning more joyful, childhood more meaningful, and every moment a little more memorable.
+            </p>
+
+            <div class="purpose-pillars" aria-label="Our core values">
+                <div class="pillar-flag">
+                    <span>Pages to Turn</span>
+                </div>
+                <div class="pillar-flag">
+                    <span>Worlds to Imagine</span>
+                </div>
+                <div class="pillar-flag">
+                    <span>Hands to Create</span>
+                </div>
+                <div class="pillar-flag">
+                    <span>People to Grow With</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var card = document.getElementById("purposeCard");
+        if (!card) return;
+
+        if ("IntersectionObserver" in window) {
+            var observer = new IntersectionObserver(function (entries, obs) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("is-visible");
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            observer.observe(card);
+        } else {
+            card.classList.add("is-visible");
+        }
+    });
+</script>

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.StaticFiles;
+using System.Net;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -18,7 +19,15 @@ builder.Services.AddHttpClient("PemsClient", (sp, client) =>
     client.BaseAddress = new Uri(baseUrl);
     client.DefaultRequestHeaders.Add("X-Api-Key", apiKey);
     client.Timeout = TimeSpan.FromSeconds(60);
+})
+.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    AutomaticDecompression = DecompressionMethods.All,
+    MaxConnectionsPerServer = 32,
+    PooledConnectionLifetime = TimeSpan.FromMinutes(5)
 });
+
+
 
 var app = builder.Build();
 

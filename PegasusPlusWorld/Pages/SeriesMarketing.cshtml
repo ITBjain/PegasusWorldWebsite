@@ -613,6 +613,68 @@
                     object-fit: contain;
                 }
 
+        .hero-trailer-frame {
+            position: relative;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #14161f;
+            border: 1px solid rgba(30, 32, 40, .12);
+            box-shadow: 0 12px 28px rgba(30, 32, 40, .14);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+            .hero-trailer-frame:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 16px 32px rgba(30, 32, 40, .2);
+            }
+
+            .hero-trailer-frame iframe,
+            .hero-trailer-frame video {
+                display: block;
+                width: 100%;
+                height: clamp(200px, 20vw, 265px);
+                border: 0;
+                pointer-events: none;
+            }
+
+            .hero-trailer-frame video {
+                background: #000;
+                object-fit: cover;
+            }
+
+        .hero-trailer-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        .hero-video-play-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, .72);
+            border: 2px solid rgba(255, 255, 255, .85);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+            transition: transform .16s ease, background .16s ease;
+        }
+
+        .hero-trailer-overlay:hover .hero-video-play-badge {
+            transform: scale(1.08);
+            background: var(--plum);
+        }
+
             .hero-caption {
                 font-size: 13px;
                 font-weight: 500;
@@ -2005,18 +2067,41 @@
                         <button type="button" id="downloadTitleListBtn" class="btn btn-plum" data-cat-tip="Download an Excel sheet with full series info, title specs, prices, and embedded images.">
                             Download title list (XLSX)
                         </button>
-                        @if (trailerUrl != null)
-                        {
-                            <button type="button" id="watchTrailerBtn" class="btn btn-white" data-cat-tip="Watch the official promotional trailer video for this series.">
-                                Watch trailer
-                            </button>
-                        }
                     </div>
                 </div>
 
-                <!-- Hero Right: Staggered Front Covers -->
+                <!-- Hero Right: Series Trailer Preview or Staggered Front Covers -->
                 <div class="hero-visual-col">
-                    @if (heroCovers.Any())
+                    @if (trailerUrl != null && (seriesYtEmbed != null || !Model.IsSeriesTrailerYouTube))
+                    {
+                        <div class="hero-trailer-frame">
+                            @if (seriesYtEmbed != null)
+                            {
+                                <iframe src="@seriesYtEmbed"
+                                        title="@Model.SeriesName — Series trailer"
+                                        tabindex="-1"></iframe>
+                            }
+                            else
+                            {
+                                <video muted playsinline preload="metadata">
+                                    <source src="@trailerUrl" />
+                                </video>
+                            }
+                            <button type="button"
+                                    id="watchTrailerBtn"
+                                    class="hero-trailer-overlay"
+                                    aria-label="Watch @Model.SeriesName trailer"
+                                    data-cat-tip="Click to watch the official promotional trailer in full view.">
+                                @if (seriesYtEmbed == null)
+                                {
+                                    <span class="hero-video-play-badge" aria-hidden="true">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                                    </span>
+                                }
+                            </button>
+                        </div>
+                    }
+                    else if (heroCovers.Any())
                     {
                         <div class="hero-covers-fan" style="--fan-count:@heroCovers.Count;">
                             @foreach (var c in heroCovers)
@@ -2697,41 +2782,47 @@
                     }
                 }
 
-                // 1. Watch Trailer Modal
-                const watchTrailerBtn = $('watchTrailerBtn');
-                const trailerModal = $('trailerModal');
-                const trailerModalBody = $('trailerModalBody');
-                const closeTrailerBtn = $('closeTrailerModal');
+            // 1. Watch Trailer Modal
+            const trailerModal = $('trailerModal'), trailerModalBody = $('trailerModalBody');
+            const closeTrailerBtn = $('closeTrailerModal');
 
-                function openTrailerModal() {
-                    if (!trailerModal || !trailerUrl) return;
-                    if (trailerYtEmbed) {
-                        const sep = trailerYtEmbed.includes('?') ? '&' : '?';
-                        trailerModalBody.innerHTML = `<iframe src="${esc(trailerYtEmbed + sep + 'autoplay=1')}" title="Series Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-                    } else if (!isTrailerYouTube) {
-                        trailerModalBody.innerHTML = `<video controls autoplay playsinline><source src="${esc(trailerUrl)}" />Your browser does not support video playback.</video>`;
-                    } else {
-                        window.open(trailerUrl, '_blank', 'noopener,noreferrer');
-                        return;
-                    }
-                    trailerModal.showModal();
-                    document.body.classList.add('modal-open');
+            $('watchTrailerBtn')?.addEventListener('click', () => {
+                if (!trailerModal || !trailerUrl) return;
+                if (trailerYtEmbed) {
+                    const sep = trailerYtEmbed.includes('?') ? '&' : '?';
+                    trailerModalBody.innerHTML = `<iframe src="${esc(trailerYtEmbed + sep + 'autoplay=1&playsinline=1&rel=0')}" title="Series Trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+                } else if (!isTrailerYouTube) {
+                    trailerModalBody.innerHTML = `<video controls autoplay playsinline><source src="${esc(trailerUrl)}" />Your browser does not support video playback.</video>`;
+                } else {
+                    window.open(trailerUrl, '_blank', 'noopener,noreferrer');
+                    return;
                 }
-                function closeTrailerModal() {
-                    if (!trailerModal || !trailerModal.open) return;
-                    trailerModal.close();
-                    trailerModalBody.innerHTML = '';
-                    document.body.classList.remove('modal-open');
-                }
-                if (watchTrailerBtn) watchTrailerBtn.addEventListener('click', openTrailerModal);
-                if (closeTrailerBtn) closeTrailerBtn.addEventListener('click', closeTrailerModal);
-                if (trailerModal) {
-                    trailerModal.addEventListener('click', e => { if (e.target === trailerModal) closeTrailerModal(); });
-                    trailerModal.addEventListener('close', () => {
-                        trailerModalBody.innerHTML = '';
-                        document.body.classList.remove('modal-open');
+                trailerModal.showModal();
+                document.body.classList.add('modal-open');
+
+                const vid = trailerModalBody.querySelector('video');
+                if (vid) {
+                    vid.play().catch(() => {
+                        vid.muted = true;
+                        vid.play().catch(() => { });
                     });
                 }
+            });
+
+            function closeTrailerModal() {
+                if (!trailerModal || !trailerModal.open) return;
+                trailerModal.close();
+                trailerModalBody.innerHTML = '';
+                document.body.classList.remove('modal-open');
+            }
+            closeTrailerBtn?.addEventListener('click', closeTrailerModal);
+            if (trailerModal) {
+                trailerModal.addEventListener('click', e => { if (e.target === trailerModal) closeTrailerModal(); });
+                trailerModal.addEventListener('close', () => {
+                    trailerModalBody.innerHTML = '';
+                    document.body.classList.remove('modal-open');
+                });
+            }
 
                 // 2. Excel Export (ExcelJS) — Embeds Series Overview Image + Product Cover & Asset Images directly in cells
                 const downloadListBtn = $('downloadTitleListBtn');
