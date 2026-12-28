@@ -1,0 +1,627 @@
+﻿@page "/WorldForm"
+@{
+    ViewData["Title"] = "Childhood Unplugged - Registration";
+    // Uncomment the line below if you want this page without your site's navbar/footer:
+    // Layout = null;
+}
+
+<style>
+    /* Scoped styles so they won't clash with your existing site CSS or Bootstrap */
+    .cu-page-bg {
+        background-color: #f4f1ea;
+        min-height: 100vh;
+        padding: 24px 16px 48px;
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        color: #1f2933;
+        box-sizing: border-box;
+    }
+
+    .cu-page-bg *,
+    .cu-page-bg *::before,
+    .cu-page-bg *::after {
+        box-sizing: border-box;
+    }
+
+    .cu-wrapper {
+        max-width: 760px;
+        margin: 0 auto;
+        background-color: #fdf9f0;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Top Banner - Full Width, Exact Aspect Ratio */
+    .cu-banner {
+        width: 100%;
+        line-height: 0;
+        background-color: #fdf9f0;
+    }
+
+    .cu-banner img {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
+    }
+
+    /* Event Title & Date/Location Bar */
+    .cu-event-header {
+        text-align: center;
+        padding: 18px 24px 20px;
+    }
+
+    .cu-event-title {
+        margin: 0 0 8px;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        color: #1c2b28;
+        text-transform: uppercase;
+    }
+
+    .cu-event-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #243330;
+    }
+
+    .cu-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .cu-pin-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    /* White Registration Form Card */
+    .cu-form-card {
+        background-color: #ffffff;
+        margin: 0 24px 28px;
+        padding: 28px 30px 32px;
+        border-radius: 16px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .cu-form-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 20px;
+    }
+
+    .cu-form-title {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 700;
+        color: #1c2b28;
+    }
+
+    .cu-banner picture {
+        display: block;
+        width: 100%;
+    }
+
+    .cu-required-note {
+        font-size: 13px;
+        font-weight: 600;
+        color: #d6453a;
+    }
+
+    /* 2-Column Grid for Inputs */
+    .cu-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px 20px;
+        margin-bottom: 20px;
+    }
+
+    .cu-field {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .cu-label {
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #1f2e2b;
+        margin-bottom: 7px;
+        line-height: 1.4;
+    }
+
+    .cu-req {
+        color: #d6453a;
+        margin-left: 2px;
+    }
+
+    .cu-input {
+        width: 100%;
+        height: 44px;
+        padding: 10px 14px;
+        font-size: 15px;
+        color: #1f2933;
+        background-color: #ffffff;
+        border: 1.5px solid #9aa8a4;
+        border-radius: 8px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cu-input:focus {
+        border-color: #145a54;
+        box-shadow: 0 0 0 3px rgba(20, 90, 84, 0.14);
+    }
+
+    .cu-input.cu-error-border {
+        border-color: #d6453a;
+    }
+
+    .cu-error-msg {
+        font-size: 12px;
+        color: #d6453a;
+        margin-top: 4px;
+        display: none;
+    }
+
+    .cu-error-msg.visible {
+        display: block;
+    }
+
+    /* Section 7: Session Cards */
+    .cu-section {
+        margin-bottom: 20px;
+    }
+
+    .cu-session-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 20px;
+        margin-top: 4px;
+    }
+
+    .cu-session-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 16px;
+        background-color: #f1f8f5;
+        border: 1.5px solid #b9d6cd;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: #1f2e2b;
+        transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        user-select: none;
+    }
+
+    .cu-session-option:hover {
+        background-color: #e6f3ee;
+        border-color: #145a54;
+    }
+
+    .cu-session-option.selected {
+        background-color: #e3f2ec;
+        border-color: #145a54;
+        box-shadow: 0 0 0 2px rgba(20, 90, 84, 0.12);
+    }
+
+    .cu-session-option input[type="radio"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 19px;
+        height: 19px;
+        border: 1.8px solid #4d635e;
+        border-radius: 50%;
+        background-color: #ffffff;
+        display: grid;
+        place-content: center;
+        flex-shrink: 0;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .cu-session-option input[type="radio"]::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        transform: scale(0);
+        transition: transform 0.15s ease-in-out;
+        background-color: #145a54;
+    }
+
+    .cu-session-option input[type="radio"]:checked {
+        border-color: #145a54;
+    }
+
+    .cu-session-option input[type="radio"]:checked::before {
+        transform: scale(1);
+    }
+
+    /* Section 8: Yes / No Radios */
+    .cu-radio-inline {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        margin-top: 8px;
+    }
+
+    .cu-radio-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #1f2e2b;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .cu-radio-label input[type="radio"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 19px;
+        height: 19px;
+        border: 1.8px solid #4d635e;
+        border-radius: 50%;
+        background-color: #ffffff;
+        display: grid;
+        place-content: center;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .cu-radio-label input[type="radio"]::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        transform: scale(0);
+        transition: transform 0.15s ease-in-out;
+        background-color: #145a54;
+    }
+
+    .cu-radio-label input[type="radio"]:checked {
+        border-color: #145a54;
+    }
+
+    .cu-radio-label input[type="radio"]:checked::before {
+        transform: scale(1);
+    }
+
+    /* Disclaimer Note */
+    .cu-disclaimer {
+        margin: 14px 0 20px;
+        font-size: 13.5px;
+        color: #52605d;
+        line-height: 1.5;
+    }
+
+    /* Submit Button */
+    .cu-submit-btn {
+        width: 100%;
+        padding: 15px 20px;
+        background-color: #135852;
+        color: #ffffff;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .cu-submit-btn:hover {
+        background-color: #0e4641;
+    }
+
+    .cu-submit-btn:active {
+        transform: scale(0.995);
+    }
+
+    .cu-submit-btn:disabled {
+        background-color: #6b8f8b;
+        cursor: not-allowed;
+    }
+
+    /* Success Banner */
+    .cu-success-box {
+        display: none;
+        margin-top: 18px;
+        padding: 14px 18px;
+        background-color: #e6f5ef;
+        border: 1px solid #145a54;
+        border-radius: 10px;
+        color: #114742;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .cu-success-box.visible {
+        display: block;
+    }
+
+    /* Responsive Adjustments */
+    @@media (max-width: 640px) {
+        .cu-page-bg {
+            padding: 12px 10px 32px;
+        }
+
+        .cu-event-title {
+            font-size: 19px;
+        }
+
+        .cu-event-meta {
+            font-size: 14px;
+            gap: 10px;
+        }
+
+        .cu-form-card {
+            margin: 0 12px 18px;
+            padding: 22px 18px 24px;
+        }
+
+        .cu-form-title {
+            font-size: 22px;
+        }
+
+        .cu-grid-2,
+        .cu-session-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+    }
+</style>
+
+<div class="cu-page-bg">
+    <div class="cu-wrapper">
+
+        <!-- Top Banner (Desktop + Mobile) -->
+        <div class="cu-banner">
+            <picture>
+                <source media="(max-width: 640px)"
+                        srcset="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/6a3da712-d648-4f47-9c47-7013a5aa8843.png?v=1798438793" />
+                <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Childhood_Unplugged_Header.png?v=1798435276"
+                     alt="Childhood Unplugged - A Pegasus Initiative Towards Screen-Free Childhood" />
+            </picture>
+        </div>
+      
+
+        <!-- Registration Form Card -->
+        <div class="cu-form-card">
+            <div class="cu-form-top">
+                <h2 class="cu-form-title">Registration Form</h2>
+                <span class="cu-required-note">* Required</span>
+            </div>
+
+            <form id="childhoodUnpluggedForm" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="cu-grid-2">
+                    <!-- 1. Parent's Full Name -->
+                    <div class="cu-field">
+                        <label class="cu-label" for="parentName">
+                            1. Parent's Full Name<span class="cu-req">*</span>
+                        </label>
+                        <input type="text" id="parentName" name="ParentFullName" class="cu-input" required />
+                        <span class="cu-error-msg" id="err-parentName">Please enter parent's full name.</span>
+                    </div>
+
+                    <!-- 2. Child's Full Name -->
+                    <div class="cu-field">
+                        <label class="cu-label" for="childName">
+                            2. Child's Full Name<span class="cu-req">*</span>
+                        </label>
+                        <input type="text" id="childName" name="ChildFullName" class="cu-input" required />
+                        <span class="cu-error-msg" id="err-childName">Please enter child's full name.</span>
+                    </div>
+
+                    <!-- 3. Child's Age -->
+                    <div class="cu-field">
+                        <label class="cu-label" for="childAge">
+                            3. Child's Age<span class="cu-req">*</span>
+                        </label>
+                        <input type="number" id="childAge" name="ChildAge" class="cu-input" min="1" max="18" required />
+                        <span class="cu-error-msg" id="err-childAge">Please enter a valid age.</span>
+                    </div>
+
+                    <!-- 4. Contact Number -->
+                    <div class="cu-field">
+                        <label class="cu-label" for="contactNumber">
+                            4. Contact Number<span class="cu-req">*</span>
+                        </label>
+                        <input type="tel" id="contactNumber" name="ContactNumber" class="cu-input" maxlength="15" required />
+                        <span class="cu-error-msg" id="err-contactNumber">Please enter a valid 10-digit contact number.</span>
+                    </div>
+
+                    <!-- 5. Email Address -->
+                    <div class="cu-field">
+                        <label class="cu-label" for="emailAddress">
+                            5. Email Address<span class="cu-req">*</span>
+                        </label>
+                        <input type="email" id="emailAddress" name="EmailAddress" class="cu-input" required />
+                        <span class="cu-error-msg" id="err-emailAddress">Please enter a valid email address.</span>
+                    </div>
+
+                    <!-- 6. Tower & Flat Number -->
+                    <div class="cu-field">
+                        <label class="cu-label" for="towerFlat">
+                            6. Tower &amp; Flat Number<span class="cu-req">*</span>
+                        </label>
+                        <input type="text" id="towerFlat" name="TowerAndFlatNumber" class="cu-input" required />
+                        <span class="cu-error-msg" id="err-towerFlat">Please enter your tower &amp; flat number.</span>
+                    </div>
+                </div>
+
+                <!-- 7. Preferred Session -->
+                <div class="cu-section">
+                    <label class="cu-label">
+                        7. Select Your Preferred Session<span class="cu-req">*</span>
+                    </label>
+                    <div class="cu-session-grid">
+                        <label class="cu-session-option" for="session1">
+                            <input type="radio" id="session1" name="PreferredSession" value="Session 1 | 11:00 AM - 12:30 PM" required />
+                            <span>Session 1 &nbsp;|&nbsp; 11:15 AM – 12:00 PM</span>
+                        </label>
+
+                        <label class="cu-session-option" for="session2">
+                            <input type="radio" id="session2" name="PreferredSession" value="Session 2 | 12:30 PM - 2:00 PM" required />
+                            <span>Session 2 &nbsp;|&nbsp; 12:30 PM – 1:15 PM</span>
+                        </label>
+                    </div>
+                    <span class="cu-error-msg" id="err-session">Please select a preferred session.</span>
+                </div>
+
+                <!-- 8. Updates Opt-in -->
+                <div class="cu-section">
+                    <label class="cu-label">
+                        8. Would you like to receive updates about upcoming Pegasus events and screen-free activities for children?
+                    </label>
+                    <div class="cu-radio-inline">
+                        <label class="cu-radio-label" for="updatesYes">
+                            <input type="radio" id="updatesYes" name="ReceiveUpdates" value="Yes" />
+                            <span>Yes</span>
+                        </label>
+                        <label class="cu-radio-label" for="updatesNo">
+                            <input type="radio" id="updatesNo" name="ReceiveUpdates" value="No" />
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <p class="cu-disclaimer">
+                    Please fill out a separate registration form for each child. Seats are available on a first-come, first-served basis.
+                </p>
+
+                <!-- Submit Button -->
+                <button type="submit" id="cuSubmitBtn" class="cu-submit-btn">
+                    REGISTER NOW
+                </button>
+
+                <!-- Client-side Confirmation Message -->
+                <div id="cuSuccessBox" class="cu-success-box">
+                    Thank you for registering! Your seat request for Childhood Unplugged has been received.
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    (function () {
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyrp9hUSmQrQGFVfnvS4BjrcK7HPGDjDTvWszosuQQ2ttLlJIpKrgeeZmddmpfHs6Q5dQ/exec';
+
+        const form = document.getElementById('childhoodUnpluggedForm');
+        const submitBtn = document.getElementById('cuSubmitBtn');
+        const successBox = document.getElementById('cuSuccessBox');
+        const sessionOptions = document.querySelectorAll('.cu-session-option');
+
+        // Highlight selected session card
+        sessionOptions.forEach(option => {
+            const radio = option.querySelector('input[type="radio"]');
+            radio.addEventListener('change', () => {
+                sessionOptions.forEach(opt => opt.classList.remove('selected'));
+                if (radio.checked) {
+                    option.classList.add('selected');
+                    document.getElementById('err-session').classList.remove('visible');
+                }
+            });
+        });
+
+        // Clear individual field error on input
+        const textFields = ['parentName', 'childName', 'childAge', 'contactNumber', 'emailAddress', 'towerFlat'];
+        textFields.forEach(id => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', () => {
+                el.classList.remove('cu-error-border');
+                document.getElementById('err-' + id).classList.remove('visible');
+            });
+        });
+
+        function showError(inputId, errId) {
+            if (inputId) {
+                document.getElementById(inputId).classList.add('cu-error-border');
+            }
+            document.getElementById(errId).classList.add('visible');
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            let isValid = true;
+
+            const parentName = document.getElementById('parentName').value.trim();
+            const childName = document.getElementById('childName').value.trim();
+            const childAge = document.getElementById('childAge').value.trim();
+            const contactNumber = document.getElementById('contactNumber').value.trim();
+            const emailAddress = document.getElementById('emailAddress').value.trim();
+            const towerFlat = document.getElementById('towerFlat').value.trim();
+            const selectedSession = form.querySelector('input[name="PreferredSession"]:checked');
+
+            const phoneRegex = /^[0-9+\-\s]{10,15}$/;
+            const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+            if (!parentName) { showError('parentName', 'err-parentName'); isValid = false; }
+            if (!childName) { showError('childName', 'err-childName'); isValid = false; }
+            if (!childAge || Number(childAge) < 1 || Number(childAge) > 18) { showError('childAge', 'err-childAge'); isValid = false; }
+            if (!phoneRegex.test(contactNumber)) { showError('contactNumber', 'err-contactNumber'); isValid = false; }
+            if (!emailRegex.test(emailAddress)) { showError('emailAddress', 'err-emailAddress'); isValid = false; }
+            if (!towerFlat) { showError('towerFlat', 'err-towerFlat'); isValid = false; }
+            if (!selectedSession) { showError(null, 'err-session'); isValid = false; }
+
+            if (!isValid) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'REGISTERING...';
+            successBox.classList.remove('visible');
+
+            try {
+                // Using FormData avoids CORS preflight issues with Google Apps Script
+                const formData = new FormData(form);
+
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    successBox.style.backgroundColor = '#e6f5ef';
+                    successBox.style.borderColor = '#145a54';
+                    successBox.style.color = '#114742';
+                    successBox.textContent = 'Thank you for registering! Your seat request for Childhood Unplugged has been received.';
+                    successBox.classList.add('visible');
+                    form.reset();
+                    sessionOptions.forEach(opt => opt.classList.remove('selected'));
+                } else {
+                    throw new Error(result.message || 'Submission failed');
+                }
+            } catch (error) {
+                console.error('Google Sheet Error:', error);
+                successBox.style.backgroundColor = '#fdecea';
+                successBox.style.borderColor = '#d6453a';
+                successBox.style.color = '#a6261d';
+                successBox.textContent = 'Something went wrong while submitting. Please try again.';
+                successBox.classList.add('visible');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'REGISTER NOW';
+            }
+        });
+    })();
+</script>
