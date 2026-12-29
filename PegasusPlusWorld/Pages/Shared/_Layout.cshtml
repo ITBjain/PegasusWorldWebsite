@@ -168,6 +168,79 @@
     transition: transform 0.2s ease;
 }
 
+        /* ================= PEGASUS PLUS NAV ITEM WITH TINY + ICON ================= */
+        .pegasus-plus-nav {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            color: #A61C22 !important;
+            font-weight: 600 !important;
+            background-color: rgba(166, 28, 34, 0.06) !important;
+            border-radius: 8px !important;
+            padding: 0.42rem 0.72rem 0.42rem 0.48rem !important;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+            .pegasus-plus-nav:hover,
+            .pegasus-plus-nav.active {
+                background-color: rgba(166, 28, 34, 0.12) !important;
+                color: #871217 !important;
+            }
+
+        .pegasus-plus-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #A61C22;
+            color: #FFFFFF;
+            font-size: 0.58rem;
+            font-weight: 800;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 2px #FFFFFF, 0 2px 5px rgba(166, 28, 34, 0.35);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .pegasus-plus-nav:hover .pegasus-plus-badge {
+            transform: scale(1.15);
+            background-color: #871217;
+        }
+
+        @@media (min-width: 1536px) {
+            .pegasus-plus-nav {
+                padding: 0.46rem 0.85rem 0.46rem 0.56rem !important;
+            }
+
+            .pegasus-plus-badge {
+                width: 13px;
+                height: 13px;
+                font-size: 0.62rem;
+                top: 3px;
+                right: 3px;
+            }
+        }
+
+        @@media (max-width: 1199.98px) {
+            .pegasus-plus-nav {
+                justify-content: flex-start !important;
+                gap: 0.4rem;
+                padding: 0.6rem 0.7rem !important;
+            }
+
+            .pegasus-plus-badge {
+                position: static;
+                width: 15px;
+                height: 15px;
+                font-size: 0.68rem;
+                margin-top: -8px;
+            }
+        }
+
   /* ================= STANDARD LAPTOPS (1360px – 1535px) ================= */
 @@media (min-width: 1360px) {
     .pegasus-navbar {
@@ -902,6 +975,13 @@
                             </ul>
                         </li>
 
+                        <li class="nav-item">
+                            <a class="nav-link pegasus-nav-link pegasus-plus-nav" href="/PegasusPlus">
+                                <span class="pegasus-plus-text">Pegasus Plus</span>
+                               
+                            </a>
+                        </li>
+
                         <!-- 9. Connect With Us (Updated Contact link -> /ContactUs) -->
                         <li class="nav-item dropdown">
                             <a class="nav-link pegasus-nav-link" href="#" id="navConnect" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -958,7 +1038,7 @@
                            target="_blank"
                            rel="noopener noreferrer"
                            class="btn btn-pegasus-plus">
-                            Pegasus Plus
+                            Shop Now
                         </a>
                     </div>
                 </div>
