@@ -85,7 +85,7 @@ app.MapGet("/api/team-members-proxy", async (IHttpClientFactory httpClientFactor
         var client = httpClientFactory.CreateClient();
         client.Timeout = TimeSpan.FromSeconds(15);
 
-        var response = await client.GetAsync("http://192.168.0.88:8080/api/team-members");
+        var response = await client.GetAsync("http://pems.bjain.in:8080/api/team-members");
         if (!response.IsSuccessStatusCode)
         {
             return Results.StatusCode((int)response.StatusCode);
