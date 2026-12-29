@@ -2021,9 +2021,9 @@
     <!-- 1. Top Header -->
     <header class="site-header">
         <div class="shell header-inner">
-            <button type="button" id="brandHomeBtn" class="brand-lockup" aria-label="Back to series overview" data-cat-tip="Click to return to the top of this series overview.">
+            <a href="/" id="brandHomeBtn" class="brand-lockup" aria-label="Go to Pegasus World Home" data-cat-tip="Click to go back to the Pegasus World home page.">
                 <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Pegasus_Logo.png?v=1785925685" alt="Pegasus Logo" class="header-main-logo" />
-            </button>
+            </a>
 
             <div class="header-center-brand" data-cat-tip="Brand logo for @Model.SeriesName.">
                 @if (brandLogoUrl != null)
@@ -3360,11 +3360,7 @@
                     window.scrollTo({ top: savedScrollY, behavior: 'instant' });
                 }
 
-                $('backToSeriesBtn').addEventListener('click', () => showSeriesOverview(true));
-                $('brandHomeBtn').addEventListener('click', () => {
-                    if (!detailPage.hidden) showSeriesOverview(true);
-                    else window.scrollTo({ top: 0, behavior: 'smooth' });
-                });
+            $('backToSeriesBtn').addEventListener('click', () => showSeriesOverview(true));
 
                 window.addEventListener('popstate', () => {
                     if (window.location.hash.startsWith('#title-')) {

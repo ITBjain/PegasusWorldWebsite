@@ -517,5 +517,12 @@
                 });
             });
         });
+
+        // Ensure navbar logo always navigates to Home
+        const brandLogo = document.querySelector(".pegasus-brand");
+        if (brandLogo) {
+            brandLogo.setAttribute("href", "/");
+            brandLogo.style.cursor = "pointer";
+        }
     </script>
 }

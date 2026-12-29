@@ -49,6 +49,22 @@ app.UseStaticFiles(new StaticFileOptions
     ContentTypeProvider = provider
 });
 
+// Show ComingSoon page on 404 errors
+app.Use(async (context, next) =>
+{
+    await next();
+
+    if (context.Response.StatusCode == 404 &&
+        !context.Response.HasStarted &&
+        !context.Request.Path.StartsWithSegments("/ComingSoon"))
+    {
+        context.SetEndpoint(null);
+        context.Request.Method = HttpMethods.Get;
+        context.Request.Path = "/ComingSoon";
+        await next();
+    }
+});
+
 app.UseRouting();
 
 app.UseAuthorization();
