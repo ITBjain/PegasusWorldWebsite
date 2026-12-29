@@ -77,4 +77,27 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// Proxy for Who We Are team members API (avoids HTTPS Mixed Content & CORS errors)
+app.MapGet("/api/team-members-proxy", async (IHttpClientFactory httpClientFactory) =>
+{
+    try
+    {
+        var client = httpClientFactory.CreateClient();
+        client.Timeout = TimeSpan.FromSeconds(15);
+
+        var response = await client.GetAsync("http://192.168.0.88:8080/api/team-members");
+        if (!response.IsSuccessStatusCode)
+        {
+            return Results.StatusCode((int)response.StatusCode);
+        }
+
+        var json = await response.Content.ReadAsStringAsync();
+        return Results.Content(json, "application/json");
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(detail: ex.Message, statusCode: 502);
+    }
+});
+
 app.Run();

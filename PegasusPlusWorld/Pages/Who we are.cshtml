@@ -5,424 +5,548 @@
 }
 
 <style>
-    .who-we-are-page {
-        background: linear-gradient(180deg, #fdf6ec 0%, #fffaf2 55%, #f9efe2 100%);
-        padding: 72px 20px 96px;
-        color: #2b1e1f;
-        position: relative;
+
+    /* --- Global Styles --- */
+
+    .pegasus-team-page {
+        font-family: 'Lato', sans-serif;
+        background-color: #f8f9fa;
+        color: #495057;
+        padding: 60px 20px;
+    }
+
+        .pegasus-team-page .page-width {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- Header --- */
+
+        .pegasus-team-page .team-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+            .pegasus-team-page .team-header h1 {
+                font-family: 'Poppins', sans-serif;
+                font-size: 2.8em;
+                font-weight: 700;
+                color: #212529;
+                margin-bottom: 10px;
+            }
+
+            .pegasus-team-page .team-header .subtitle {
+                font-size: 1.1em;
+                color: #6c757d;
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+        /* --- Team Grid --- */
+
+        .pegasus-team-page .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        /* --- Team Member Card --- */
+
+        .pegasus-team-page .team-member-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.07);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+            .pegasus-team-page .team-member-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            }
+
+    .member-avatar {
+        width: 150px; /* Fixed Width */
+        height: 150px; /* Fixed Height (Must match width) */
+        border-radius: 50%; /* Makes it a circle */
+        margin: 0 auto 20px auto;
         overflow: hidden;
-    }
-
-    /* Soft ambient cream & red background glow */
-    .who-we-are-page::before,
-    .who-we-are-page::after {
-        content: "";
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(85px);
-        pointer-events: none;
-        z-index: 0;
-        animation: teamFloat 10s ease-in-out infinite alternate;
-    }
-
-    .who-we-are-page::before {
-        width: 360px;
-        height: 360px;
-        background: rgba(200, 30, 50, 0.10);
-        top: -90px;
-        right: -80px;
-    }
-
-    .who-we-are-page::after {
-        width: 320px;
-        height: 320px;
-        background: rgba(217, 165, 110, 0.18);
-        bottom: -80px;
-        left: -80px;
-        animation-delay: 2s;
-    }
-
-    .who-container {
-        max-width: 1140px;
-        margin: 0 auto;
-        position: relative;
-        z-index: 1;
-    }
-
-    /* Header */
-    .who-header {
-        text-align: center;
-        max-width: 640px;
-        margin: 0 auto 54px;
-    }
-
-    .who-eyebrow {
-        display: inline-block;
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: #b91c2e;
-        background: #fff3eb;
-        border: 1px solid #f3d6c6;
-        padding: 6px 16px;
-        border-radius: 999px;
-        margin-bottom: 14px;
-    }
-
-    .who-header h1 {
-        font-size: clamp(2.1rem, 4vw, 2.9rem);
-        font-weight: 800;
-        color: #2b1e1f;
-        margin: 0 0 12px;
-        letter-spacing: -0.02em;
-    }
-
-    .who-header h1 span {
-        color: #c81e32;
-    }
-
-    .who-header p {
-        font-size: 1.08rem;
-        color: #6b5355;
-        margin: 0;
-        line-height: 1.6;
-    }
-
-    .who-divider {
-        width: 64px;
-        height: 3px;
-        background: #c81e32;
-        border-radius: 999px;
-        margin: 20px auto 0;
-    }
-
-    /* Featured Director Card */
-    .leader-spotlight {
-        max-width: 520px;
-        margin: 0 auto 44px;
-        background: #fffdf9;
-        border: 1px solid #f0dfd0;
-        border-radius: 24px;
-        padding: 18px;
+        background-color: #f1f1f1;
         display: flex;
         align-items: center;
-        gap: 24px;
-        box-shadow: 0 14px 36px rgba(139, 28, 42, 0.08);
-        position: relative;
-        transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        justify-content: center;
+        border: 4px solid #fff; /* Optional: Nice white border */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1); /* Optional: Shadow for depth */
     }
 
-    .leader-spotlight::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 22px;
-        bottom: 22px;
-        width: 4px;
-        border-radius: 0 4px 4px 0;
-        background: #c81e32;
-    }
-
-    .leader-spotlight:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 20px 44px rgba(139, 28, 42, 0.13);
-        border-color: #e6b8bc;
-    }
-
-    .leader-spotlight .portrait-box {
-        width: 145px;
-        height: 160px;
-        flex-shrink: 0;
-        border-radius: 18px;
-        overflow: hidden;
-        background: #f6eadc;
-    }
-
-    .leader-spotlight .portrait-box img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: top center;
-        transition: transform 0.5s ease;
-    }
-
-    .leader-spotlight:hover .portrait-box img {
-        transform: scale(1.06);
-    }
-
-    .leader-spotlight .member-meta {
-        text-align: left;
-    }
-
-    /* 3x3 Team Grid */
-    .who-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 28px;
-    }
-
-    /* Editorial Portrait Card */
-    .who-card {
-        background: #fffdf9;
-        border: 1px solid #f0dfd0;
-        border-radius: 22px;
-        padding: 14px 14px 24px;
-        text-align: center;
-        box-shadow: 0 10px 28px rgba(139, 28, 42, 0.05);
-        transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .who-card::after {
-        content: "";
-        position: absolute;
-        left: 24px;
-        right: 24px;
-        bottom: 0;
-        height: 3px;
-        background: #c81e32;
-        border-radius: 999px 999px 0 0;
-        transform: scaleX(0);
-        transition: transform 0.35s ease;
-    }
-
-    .who-card:hover {
-        transform: translateY(-7px);
-        box-shadow: 0 18px 40px rgba(139, 28, 42, 0.12);
-        border-color: #e6b8bc;
-    }
-
-    .who-card:hover::after {
-        transform: scaleX(1);
-    }
-
-    .who-photo {
-        width: 100%;
-        aspect-ratio: 4 / 4.2;
-        border-radius: 16px;
-        overflow: hidden;
-        background: #f6eadc;
-        margin-bottom: 18px;
-        position: relative;
-    }
-
-    .who-photo img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: top center;
-        display: block;
-        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .who-card:hover .who-photo img {
-        transform: scale(1.06);
-    }
-
-    .who-name {
-        font-size: 1.22rem;
-        font-weight: 700;
-        color: #2b1e1f;
-        margin: 0 0 8px;
-    }
-
-    .who-role {
-        display: inline-block;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #b91c2e;
-        background: #fdf0ef;
-        border: 1px solid #f6d5d8;
-        padding: 4px 14px;
-        border-radius: 999px;
-        margin: 0;
-    }
-
-    /* Scroll Reveal Animation */
-    .reveal-item {
-        opacity: 0;
-        transform: translateY(26px);
-        transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .reveal-item.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    @@keyframes teamFloat {
-        from { transform: translate(0, 0) scale(1); }
-        to { transform: translate(18px, 22px) scale(1.06); }
-    }
-
-    /* Responsive */
-    @@media (max-width: 992px) {
-        .who-grid {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 22px;
-        }
-    }
-
-    @@media (max-width: 600px) {
-        .who-we-are-page {
-            padding: 48px 16px 72px;
-        }
-
-        .leader-spotlight {
-            flex-direction: column;
-            text-align: center;
-            padding: 16px 16px 24px;
-        }
-
-        .leader-spotlight::before {
-            left: 28px;
-            right: 28px;
-            top: 0;
-            bottom: auto;
-            width: auto;
-            height: 4px;
-            border-radius: 0 0 4px 4px;
-        }
-
-        .leader-spotlight .portrait-box {
+        .member-avatar img {
             width: 100%;
-            height: 260px;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            /* --- THE FIX: RESET ALL THEME INTERFERENCE --- */
+            opacity: 1 !important; /* Removes whitish ghost effect */
+            filter: none !important; /* Removes the blur */
+            -webkit-filter: none !important; /* Removes blur on Safari/iPhone */
+            backdrop-filter: none !important; /* Removes glass effects */
+            transform: none !important; /* Stops scaling animations */
+            transition: none !important; /* Stops fading animations */
+            background: transparent !important;
+            box-shadow: none !important;
+            /* Force High Quality Rendering */
+            image-rendering: -webkit-optimize-contrast;
         }
 
-        .leader-spotlight .member-meta {
-            text-align: center;
+    /* --- Card Text --- */
+
+    .member-name {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.4em;
+        font-weight: 600;
+        color: #343a40;
+        margin: 5px 0;
+    }
+
+    .member-title {
+        font-size: 0.9em;
+        color: #8a2be2;
+        font-weight: 500;
+    }
+
+    /* --- MODAL STYLES (New Sidebar Layout) --- */
+
+    .team-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        backdrop-filter: blur(4px);
+    }
+
+    .team-modal-content {
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        max-width: 900px; /* Made slightly wider for this layout */
+        width: 95%;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 40px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        animation: fadeIn 0.3s ease-out;
+    }
+
+        /* Scrollbar Styling */
+
+        .team-modal-content::-webkit-scrollbar {
+            width: 8px;
         }
 
-        .who-grid {
+        .team-modal-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+
+        .team-modal-content::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 8px;
+        }
+
+            .team-modal-content::-webkit-scrollbar-thumb:hover {
+                background: #999;
+            }
+
+    .close-modal-btn {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 28px;
+        cursor: pointer;
+        color: #999;
+        line-height: 1;
+        transition: color 0.2s;
+        z-index: 10;
+    }
+
+        .close-modal-btn:hover {
+            color: #333;
+        }
+
+    /* --- LEFT SIDEBAR (Photo + Info) --- */
+
+    .modal-left {
+        flex: 0 0 260px; /* Fixed width sidebar */
+        position: sticky;
+        top: 0;
+        text-align: center; /* Center everything in sidebar */
+        border-right: 1px dashed #e0e0e0; /* Optional: subtle separator line */
+        padding-right: 30px; /* Space for the border */
+    }
+
+    .modal-right {
+        flex: 1;
+        text-align: left;
+        padding-top: 10px;
+    }
+
+    .modal-avatar-large {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center top;
+        border: 4px solid #f8f9fa;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px; /* Space between image and Name */
+    }
+
+    /* --- SIDEBAR TEXT STYLES --- */
+
+    .modal-name {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.6em; /* Slightly smaller to fit sidebar */
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 5px;
+        line-height: 1.2;
+    }
+
+    .modal-role {
+        font-size: 1em;
+        color: #6c757d;
+        font-weight: 500;
+        margin-bottom: 15px;
+    }
+
+    /* Divider in sidebar */
+
+    .sidebar-divider {
+        border: 0;
+        border-top: 2px dotted #e0e0e0;
+        margin: 15px auto;
+        width: 60%;
+    }
+
+    .modal-desc {
+        font-size: 1.05rem;
+        color: #4a5568;
+        line-height: 1.8;
+    }
+
+    .modal-contact-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center; /* Center contact info */
+        font-size: 0.9em;
+        color: #555;
+    }
+
+    .modal-contact-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .modal-contact-row a {
+            color: #555;
+            text-decoration: none;
+            border-bottom: 1px dotted #999;
+        }
+
+            .modal-contact-row a:hover {
+                color: #ce495c;
+                border-bottom-color: #ce495c;
+            }
+
+    /* --- Responsive Design --- */
+
+    @@media (max-width: 992px) {
+
+        .pegasus-team-page .team-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 768px) {
+
+        .pegasus-team-page .team-grid {
             grid-template-columns: 1fr;
         }
-    }
-</style>
 
-<section class="who-we-are-page">
-    <div class="who-container">
+        .team-modal-content {
+            flex-direction: column;
+            text-align: center;
+            padding: 30px 20px;
+            align-items: center;
+            gap: 20px;
+        }
+        /* Reset Sidebar for Mobile */
 
-        <header class="who-header reveal-item">
-            <span class="who-eyebrow">Leadership Team</span>
-            <h1>Who <span>We Are</span></h1>
-            <p>The passionate people behind Pegasus Publishing</p>
-            <div class="who-divider"></div>
-        </header>
-
-        <!-- Featured Director Card -->
-        <article class="leader-spotlight reveal-item">
-            <div class="portrait-box">
-                <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Founder-2.png?v=1760016233" alt="Nitin Jain" loading="lazy">
-            </div>
-            <div class="member-meta">
-                <h2 class="who-name">Nitin Jain</h2>
-                <p class="who-role">Director</p>
-            </div>
-        </article>
-
-        <!-- 3x3 Leadership Grid -->
-        <div class="who-grid">
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Manjusha.jpg?v=1763012470" alt="Manjusha Joshi" loading="lazy">
-                </div>
-                <h3 class="who-name">Manjusha Joshi</h3>
-                <p class="who-role">Publishing Head</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Nitin_Shukla.jpg?v=1760014365" alt="Nitin Shukla" loading="lazy">
-                </div>
-                <h3 class="who-name">Nitin Shukla</h3>
-                <p class="who-role">Production Head</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/08EB2989-11EB-4D1D-ACBE-3F44C5F00D7F.jpg?v=1763197158" alt="Roopali Sharma" loading="lazy">
-                </div>
-                <h3 class="who-name">Roopali Sharma</h3>
-                <p class="who-role">HR Head</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Sudhanshu_Sinha.jpg?v=1760014364" alt="Sudhanshu Sinha" loading="lazy">
-                </div>
-                <h3 class="who-name">Sudhanshu Sinha</h3>
-                <p class="who-role">Dy. Chief Finance Officer</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Abhishek_Mishra.jpg?v=1760014539" alt="Abhishek Mishra" loading="lazy">
-                </div>
-                <h3 class="who-name">Abhishek Mishra</h3>
-                <p class="who-role">Sr. NAV Business Head</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Anish_Kohli.jpg?v=1760014365" alt="Anish Kohli" loading="lazy">
-                </div>
-                <h3 class="who-name">Anish Kohli</h3>
-                <p class="who-role">General Manager Sales</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/C.B_Sharma_page-0001.jpg?v=1761740538" alt="C. B. Sharma" loading="lazy">
-                </div>
-                <h3 class="who-name">C. B. Sharma</h3>
-                <p class="who-role">Director Sales</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Gaurav_Sharma.jpg?v=1760014364" alt="Gaurav Sharma" loading="lazy">
-                </div>
-                <h3 class="who-name">Gaurav Sharma</h3>
-                <p class="who-role">National Sales Head</p>
-            </article>
-
-            <article class="who-card reveal-item">
-                <div class="who-photo">
-                    <img src="https://cdn.shopify.com/s/files/1/0578/8198/5133/files/Chetan_Passport_Picture.jpg?v=1760016442" alt="Chetan Chawla" loading="lazy">
-                </div>
-                <h3 class="who-name">Chetan Chawla</h3>
-                <p class="who-role">International Sales Head</p>
-            </article>
-
-        </div>
-    </div>
-</section>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const items = document.querySelectorAll(".who-we-are-page .reveal-item");
-
-        if (!("IntersectionObserver" in window)) {
-            items.forEach(el => el.classList.add("is-visible"));
-            return;
+        .modal-left {
+            position: static;
+            flex: 0 0 auto;
+            border-right: none;
+            padding-right: 0;
+            border-bottom: 2px dotted #e0e0e0;
+            padding-bottom: 20px;
+            width: 100%;
         }
 
-        const observer = new IntersectionObserver((entries, obs) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    const el = entry.target;
-                    const siblings = Array.from(el.parentElement.children);
-                    const index = siblings.indexOf(el);
-                    el.style.transitionDelay = `${(index % 3) * 90}ms`;
-                    el.classList.add("is-visible");
-                    obs.unobserve(el);
-                }
-            });
-        }, { threshold: 0.12 });
+        .modal-avatar-large {
+            margin: 0 auto 15px auto;
+            width: 140px;
+            height: 140px;
+        }
 
-        items.forEach(item => observer.observe(item));
+        .modal-right {
+            text-align: left;
+            padding-top: 0;
+        }
+
+        .close-modal-btn {
+            top: 10px;
+            right: 15px;
+            background: white;
+            border-radius: 50%;
+            padding: 0 6px;
+        }
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+</style>
+
+<section class="pegasus-team-page">
+
+    <div class="page-width">
+
+        <div class="team-header">
+
+            <h1>Who we are</h1>
+
+            <p class="subtitle">The passionate people behind Pegasus Publishing</p>
+
+        </div>
+
+        <div id="dynamic-team-container" style="min-height: 200px;">
+
+            <p style="text-align:center;">Loading Team...</p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<div id="team-modal" class="team-modal-overlay">
+
+    <div class="team-modal-content">
+
+        <span class="close-modal-btn" onclick="closeTeamModal()">×</span>
+
+        <div class="modal-left">
+
+            <img id="modal-img" src="" alt="" class="modal-avatar-large">
+
+            <h2 id="modal-name" class="modal-name"></h2>
+
+            <p id="modal-role" class="modal-role"></p>
+
+            <hr class="sidebar-divider">
+
+            <div id="modal-contact-info" class="modal-contact-container"></div>
+
+        </div>
+
+        <div class="modal-right">
+
+            <h3 style="font-family:'Poppins', sans-serif; font-size: 1.2em; margin-bottom: 15px; color: #333;">About</h3>
+
+            <div id="modal-desc" class="modal-desc"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // --- Configuration ---
+
+    const API_URL = "/api/team-members-proxy";
+
+    // --- Modal Functions ---
+
+    const modal = document.getElementById('team-modal');
+
+    function closeTeamModal() { modal.style.display = "none"; document.body.style.overflow = 'auto'; }
+
+    window.onclick = function (e) { if (e.target == modal) closeTeamModal(); }
+
+    function openTeamModal(member) {
+
+        // 1. Sidebar Info
+
+        document.getElementById('modal-img').src = member.imageUrl;
+
+        document.getElementById('modal-name').innerText = member.name;
+
+        document.getElementById('modal-role').innerText = member.designation;
+
+        // 2. Main Description (Right Side)
+
+        const descEl = document.getElementById('modal-desc');
+
+        if (member.profileDescription) {
+
+            descEl.innerHTML = member.profileDescription.replace(/\n/g, '<br>');
+
+            descEl.style.display = "block";
+
+        } else {
+
+            descEl.innerHTML = '<span style="color:#999; font-style:italic;">No biography available.</span>';
+
+            descEl.style.display = "block";
+
+        }
+
+        // 3. Contact Info (Sidebar)
+
+        let detailsHtml = '';
+
+        if (member.email) detailsHtml += `<div class="modal-contact-row"><span>✉️</span> <a href="mailto:${member.email}">${member.email}</a></div>`;
+
+        if (member.contactNo) detailsHtml += `<div class="modal-contact-row"><span>📞</span> <a href="tel:${member.contactNo}">${member.contactNo}</a></div>`;
+
+        document.getElementById('modal-contact-info').innerHTML = detailsHtml || '';
+
+        // Show Modal
+
+        document.body.style.overflow = 'hidden';
+
+        modal.style.display = "flex";
+
+    }
+
+    // --- Main Logic ---
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const container = document.getElementById('dynamic-team-container');
+
+        fetch(API_URL)
+
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                return response.json();
+            })
+
+            .then(data => {
+
+                container.innerHTML = '';
+
+                const uniqueSections = [...new Set(data.map(item => item.section))];
+
+                uniqueSections.forEach(sectionName => {
+
+                    // --- 1. Section Header ---
+
+                    const headerHtml = `
+
+                            <div class="team-header" style="margin-top: 60px; text-align: center;">
+
+                                <h2 style="font-family: 'Poppins', sans-serif; font-size: 2.2em; font-weight: 700; color: #212529;">
+
+                                    ${sectionName}
+
+                                </h2>
+
+                                <hr style="width: 50px; border: 2px solid #8a2be2; margin: 10px auto;">
+
+                            </div>
+
+                        `;
+
+                    container.insertAdjacentHTML('beforeend', headerHtml);
+
+                    // --- 2. Grid ---
+
+                    const gridDiv = document.createElement('div');
+
+                    gridDiv.className = 'team-grid';
+
+                    // --- 3. Cards ---
+
+                    const sectionMembers = data.filter(m => m.section === sectionName);
+
+                    sectionMembers.forEach(member => {
+
+                        const card = document.createElement('article');
+
+                        card.className = 'team-member-card';
+
+                        card.onclick = () => openTeamModal(member);
+
+                        card.innerHTML = `
+
+                                <div class="member-avatar">
+
+                                    <img src="${member.imageUrl}" alt="${member.name}" onerror="this.onerror=null; this.src='https://cdn.shopify.com/s/files/1/0533/2089/files/placeholder-images-image_large.png'">
+
+                                </div>
+
+                                <h3 class="member-name">${member.name}</h3>
+
+                                <p class="member-title">${member.designation}</p>
+
+                            `;
+
+                        gridDiv.appendChild(card);
+
+                    });
+
+                    container.appendChild(gridDiv);
+
+                });
+
+            })
+
+            .catch(err => {
+
+                console.error(err);
+
+                container.innerHTML = '<p style="text-align:center;color:red;">Unable to load team members.</p>';
+
+            });
+
     });
+
 </script>
